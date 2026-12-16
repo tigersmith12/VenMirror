@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QMap>
+#include <QPointF>
 #include <QPointer>
 #include <QRect>
 #include <QVariant>
@@ -74,6 +75,10 @@ public:
     UserBootConfig getUserBootConfig();
     void setTrayMessageShown(bool shown);
     bool getTrayMessageShown();
+    // VenMirror: posición recordada de la paleta del editor de keymap,
+    // como fracción (0..1) del rectángulo del vídeo. -1 = sin guardar.
+    void setEditPaletteOffset(qreal x, qreal y);
+    QPointF getEditPaletteOffset();
 
     // user data:device
     void setNickName(const QString &serial, const QString &name);

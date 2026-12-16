@@ -247,6 +247,11 @@ private:
     bool m_editDragEndPendingValid = false;
     QString m_editHint;
     QPointer<EditOverlayWidget> m_editOverlay;
+    // VenMirror: posición de la paleta (fracción del vídeo; (-1,-1) =
+    // arriba como siempre) y estado del arrastre de la barra.
+    QPointF m_editPaletteOffset = QPointF(-1.0, -1.0);
+    bool m_editPaletteDragging = false;
+    QPoint m_editPaletteDragLast;
     // VenMirror v1.1.0: overlay del mapa activo (F1 mantenida en modo
     // normal) y el mapa que muestra (copia del JSON activo, no el del
     // editor). m_overlayKeyMap se reconstruye en setActiveKeymapJson.

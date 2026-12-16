@@ -907,6 +907,18 @@ void VideoForm::mouseDoubleClickEvent(QMouseEvent *event)
         QWidget *vw = videoWidget();
         if (vw && editVideoRect().contains(event->pos()) && !m_editKeyMap.isNull()) {
             QPoint local = vw->mapFrom(this, event->pos());
+            // VenMirror: doble clic en el fondo de la paleta la devuelve
+            // arriba (posición por defecto) y se recuerda.
+            if (editPaletteBarRect(editVideoRectLocal()).contains(local)
+                && editPaletteHit(local).isEmpty()) {
+                m_editPaletteOffset = QPointF(-1.0, -1.0);
+                m_editPaletteDragging = false;
+                Config::getInstance().setEditPaletteOffset(-1.0, -1.0);
+                setEditHint(editDefaultHint());
+                update();
+                event->accept();
+                return;
+            }
             bool hitEnd = false;
             int hit = editHitTestNode(local, &hitEnd);
             if (hit >= 0 && m_editKeyMap->keyMapNodes().at(hit).type == KeyMap::KMT_STEER_WHEEL) {
@@ -1206,6 +1218,9 @@ void VideoForm::openKeymapEditor(const QString &filePath, const QString &jsonTex
     // KeyMap nuevo en cada apertura: loadKeyMap acumula nodos en vez de
     // limpiarlos, así que reutilizar el anterior duplicaría el mapa.
     m_editKeyMap.reset(new KeyMap);
+    // VenMirror: la paleta recuerda dónde la dejó el usuario (userdata.ini).
+    m_editPaletteOffset = Config::getInstance().getEditPaletteOffset();
+    m_editPaletteDragging = false;
     // La pista se calcula después de fijar la tecla de cambio para que
     // ya muestre la correcta (editDefaultHint la incluye, Fase 3).
     QString startHint;
@@ -1268,6 +1283,7 @@ void VideoForm::exitKeymapEdit()
     m_editDragging = false;
     m_editDragEndHandle = false;
     m_editDragEndPendingValid = false;
+    m_editPaletteDragging = false;
     m_editHint.clear();
     m_showKeymapOverlay = false;
     if (m_shortcutAppSwitch) {
@@ -1975,14 +1991,33 @@ QPoint VideoForm::editRelToLocal(const QPointF &rel, const QRect &videoRect) con
 QRect VideoForm::editPaletteBarRect(const QRect &videoRect) const
 {
     const int margin = 6;
-    return QRect(videoRect.x() + margin, videoRect.y() + margin,
-                 qMax(0, videoRect.width() - margin * 2), 34);
+    QRect bar(videoRect.x() + margin, videoRect.y() + margin,
+              qMax(0, videoRect.width() - margin * 2), 34);
+    if (bar.width() <= 0) {
+        return bar;
+    }
+    // VenMirror: la paleta se puede arrastrar; el desplazamiento se guarda
+    // como fracción del vídeo (m_editPaletteOffset, (-1,-1) = arriba).
+    if (m_editPaletteOffset != QPointF(-1.0, -1.0)) {
+        int maxX = qMax(videoRect.x(), videoRect.right() - bar.width() + 1);
+        int maxY = qMax(videoRect.y(), videoRect.bottom() - bar.height() + 1);
+        int x = bar.x() + qRound(m_editPaletteOffset.x() * videoRect.width());
+        int y = bar.y() + qRound(m_editPaletteOffset.y() * videoRect.height());
+        bar.moveTo(qBound(videoRect.x(), x, maxX), qBound(videoRect.y(), y, maxY));
+    }
+    return bar;
 }
 
 QRect VideoForm::editHintRect(const QRect &videoRect) const
 {
     QRect bar = editPaletteBarRect(videoRect);
-    return QRect(videoRect.x() + 6, bar.bottom() + 4, qMax(0, videoRect.width() - 12), 20);
+    const int hintH = 20;
+    int hintY = bar.bottom() + 4;
+    // Si la paleta está pegada al borde inferior, la pista va encima.
+    if (hintY + hintH > videoRect.y() + videoRect.height() && bar.y() - 4 - hintH >= videoRect.y()) {
+        hintY = bar.y() - 4 - hintH;
+    }
+    return QRect(videoRect.x() + 6, hintY, qMax(0, videoRect.width() - 12), hintH);
 }
 
 QVector<VideoForm::EditPaletteButton> VideoForm::editPaletteButtons(const QRect &videoRect) const
@@ -2096,11 +2131,18 @@ QPoint VideoForm::editClampDisplayPoint(const QPointF &rel, const QRect &videoRe
     // El centro dibujado nunca tapa la paleta ni se sale del vídeo. El
     // hit-test usa este mismo centro, así que clic y dibujo coinciden.
     QPoint center = editRelToLocal(rel, videoRect);
-    QRect hintRect = editHintRect(videoRect);
-    int top = hintRect.bottom() + radius + 4;
+    QRect panel = editPaletteBarRect(videoRect).united(editHintRect(videoRect));
+    int top = videoRect.top() + radius + 2;
     int left = videoRect.left() + radius + 2;
     int right = videoRect.right() - radius - 2;
     int bottom = videoRect.bottom() - radius - 2;
+    // La paleta y la pista ocupan una banda: si está en la mitad superior
+    // los controles no se colocan debajo de ella; si está abajo, encima.
+    if (panel.center().y() < videoRect.center().y()) {
+        top = panel.bottom() + radius + 4;
+    } else {
+        bottom = panel.top() - radius - 4;
+    }
     if (right < left) {
         left = videoRect.center().x();
         right = left;
@@ -2668,7 +2710,8 @@ bool VideoForm::editHandleMousePress(QMouseEvent *event)
                 event->accept();
                 return true;
             }
-            if (paletteHit.isEmpty()) {
+            if (paletteHit.isEmpty()
+                && !editPaletteBarRect(editVideoRectLocal()).contains(local)) {
                 int mouseKey = (event->button() == Qt::LeftButton) ? Qt::LeftButton : Qt::RightButton;
                 if (editKeyUsedByNode(KeyMap::AT_MOUSE, mouseKey)) {
                     setEditHint(QString("Ese botón ya lo usa un control, elige otro."));
@@ -2743,6 +2786,23 @@ bool VideoForm::editHandleMousePress(QMouseEvent *event)
         return true;
     }
 
+    // VenMirror: fondo de la paleta (sin botón) = agarrarla y arrastrarla.
+    // Doble clic la devuelve arriba (ver mouseDoubleClickEvent).
+    if (editPaletteBarRect(editVideoRectLocal()).contains(local)) {
+        m_editPaletteDragging = true;
+        m_editPaletteDragLast = event->pos();
+        if (m_editPaletteOffset == QPointF(-1.0, -1.0)) {
+            m_editPaletteOffset = QPointF(0.0, 0.0);
+        }
+        m_editSelected = -1;
+        m_editAwaitingKey = -1;
+        m_editAwaitingSwitchKey = false;
+        setEditHint(QString("Paleta: arrástrala para moverla (doble clic la devuelve arriba)."));
+        update();
+        event->accept();
+        return true;
+    }
+
     QPointF rel = widgetToRel(event->pos());
     bool hitEnd = false;
     int hitNode = editHitTestNode(local, &hitEnd);
@@ -2783,6 +2843,29 @@ bool VideoForm::editHandleMouseMove(QMouseEvent *event)
     if (m_editKeyMap.isNull()) {
         return false;
     }
+    if (m_editPaletteDragging) {
+        QRect videoRect = editVideoRectLocal();
+        if (videoRect.width() > 0 && videoRect.height() > 0) {
+            QPoint delta = event->pos() - m_editPaletteDragLast;
+            m_editPaletteDragLast = event->pos();
+            const int margin = 6;
+            const int barW = qMax(0, videoRect.width() - margin * 2);
+            const int barH = 34;
+            // La barra no puede salir del vídeo (ver editPaletteBarRect).
+            qreal dx = m_editPaletteOffset.x() * videoRect.width() + delta.x();
+            qreal dy = m_editPaletteOffset.y() * videoRect.height() + delta.y();
+            const qreal minDx = -margin;
+            const qreal maxDx = qMax(minDx, qreal(videoRect.width() - barW - margin));
+            const qreal minDy = -margin;
+            const qreal maxDy = qMax(minDy, qreal(videoRect.height() - barH - margin));
+            dx = qBound(minDx, dx, maxDx);
+            dy = qBound(minDy, dy, maxDy);
+            m_editPaletteOffset = QPointF(dx / videoRect.width(), dy / videoRect.height());
+            update();
+        }
+        event->accept();
+        return true;
+    }
     if (!m_editDragging) {
         // Dentro del vídeo no se reenvía nada al dispositivo en edición.
         return editVideoRect().contains(event->pos());
@@ -2819,6 +2902,14 @@ bool VideoForm::editHandleMouseRelease(QMouseEvent *event)
 {
     if (m_editKeyMap.isNull()) {
         return false;
+    }
+    if (m_editPaletteDragging) {
+        m_editPaletteDragging = false;
+        // Recordar la posición entre sesiones (userdata.ini).
+        Config::getInstance().setEditPaletteOffset(m_editPaletteOffset.x(), m_editPaletteOffset.y());
+        update();
+        event->accept();
+        return true;
     }
     if (m_editDragging) {
         bool wasEndHandle = m_editDragEndHandle;

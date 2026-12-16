@@ -96,6 +96,11 @@
 #define COMMON_TRAY_MESSAGE_SHOWN_KEY "TrayMessageShown"
 #define COMMON_TRAY_MESSAGE_SHOWN_DEF false
 
+// posición de la paleta del editor de keymap (fracción del vídeo)
+#define COMMON_EDIT_PALETTE_X_KEY "EditPaletteX"
+#define COMMON_EDIT_PALETTE_Y_KEY "EditPaletteY"
+#define COMMON_EDIT_PALETTE_DEF -1.0
+
 #define COMMON_SHOW_TOOLBAR_KEY "showToolbar"
 #define COMMON_SHOW_TOOLBAR_DEF true
 
@@ -317,6 +322,24 @@ bool Config::getTrayMessageShown()
     shown = m_userData->value(COMMON_TRAY_MESSAGE_SHOWN_KEY, COMMON_TRAY_MESSAGE_SHOWN_DEF).toBool();
     m_userData->endGroup();
     return shown;
+}
+
+void Config::setEditPaletteOffset(qreal x, qreal y)
+{
+    m_userData->beginGroup(GROUP_COMMON);
+    m_userData->setValue(COMMON_EDIT_PALETTE_X_KEY, x);
+    m_userData->setValue(COMMON_EDIT_PALETTE_Y_KEY, y);
+    m_userData->endGroup();
+    m_userData->sync();
+}
+
+QPointF Config::getEditPaletteOffset()
+{
+    m_userData->beginGroup(GROUP_COMMON);
+    qreal x = m_userData->value(COMMON_EDIT_PALETTE_X_KEY, COMMON_EDIT_PALETTE_DEF).toDouble();
+    qreal y = m_userData->value(COMMON_EDIT_PALETTE_Y_KEY, COMMON_EDIT_PALETTE_DEF).toDouble();
+    m_userData->endGroup();
+    return QPointF(x, y);
 }
 
 void Config::setRect(const QString &serial, const QRect &rc)
