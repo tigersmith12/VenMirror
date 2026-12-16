@@ -116,14 +116,21 @@ jobs:
         shell: bash
         run: |
           QT_ROOT="${{ env.qt-install-path }}/${{ matrix.qt-arch-install }}"
-          g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/gamepadreport_test.cpp -o /tmp/gamepadreport_test
-          /tmp/gamepadreport_test
-          g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/gamepadstate_test.cpp -o /tmp/gamepadstate_test
-          /tmp/gamepadstate_test
-          g++ -std=c++11 -fPIC -Wall -Wextra -pedantic -Werror tests/gamepadlayout_test.cpp \
+          run_test_command() {
+            local output
+            if ! output="$("$@" 2>&1)"; then
+              echo "::error::${output//$'\n'/%0A}"
+              return 1
+            fi
+          }
+          run_test_command g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/gamepadreport_test.cpp -o /tmp/gamepadreport_test
+          run_test_command /tmp/gamepadreport_test
+          run_test_command g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/gamepadstate_test.cpp -o /tmp/gamepadstate_test
+          run_test_command /tmp/gamepadstate_test
+          run_test_command g++ -std=c++11 -fPIC -Wall -Wextra -pedantic -Werror tests/gamepadlayout_test.cpp \
             -I"$QT_ROOT/include" -I"$QT_ROOT/include/QtCore" -L"$QT_ROOT/lib" \
             -Wl,-rpath,"$QT_ROOT/lib" -lQt5Core -o /tmp/gamepadlayout_test
-          /tmp/gamepadlayout_test
+          run_test_command /tmp/gamepadlayout_test
       - name: Build Release
         shell: bash
         env:
