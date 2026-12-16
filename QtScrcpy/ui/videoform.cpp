@@ -46,6 +46,7 @@
 
 #include "../gamepad/gamepadlayoutdialog.h"
 #include "../gamepad/gamepadpreset.h"
+#include "../gamepad/presettips.h"
 #include "adbprocess.h"
 #include "config.h"
 #include "iconhelper.h"
@@ -473,29 +474,18 @@ void VideoForm::editPresetTips()
 
     for (;;) {
         if (dialog.exec() != QDialog::Accepted) return;
-        QJsonArray updatedNodes = nodes;
+        QMap<int, QString> touchChanges;
         for (int row = 0; row < touchTable->rowCount(); ++row) {
             const int index = touchTable->item(row, 0)->data(Qt::UserRole).toInt();
-            QJsonObject node = updatedNodes.at(index).toObject();
-            const QString comment = touchTable->item(row, 2)->text();
-            if (comment.isEmpty()) node.remove(QStringLiteral("comment"));
-            else node.insert(QStringLiteral("comment"), comment);
-            updatedNodes.replace(index, node);
+            touchChanges.insert(index, touchTable->item(row, 2)->text());
         }
-        if (root.contains(QStringLiteral("keyMapNodes"))) root.insert(QStringLiteral("keyMapNodes"), updatedNodes);
+        QMap<QString, QString> controllerChanges;
         if (padTable) {
-            QJsonObject updatedTips = tips;
             for (int row = 0; row < padTable->rowCount(); ++row) {
-                const QString name = padTable->item(row, 0)->text();
-                const QString text = padTable->item(row, 2)->text();
-                if (text.isEmpty()) updatedTips.remove(name);
-                else updatedTips.insert(name, text);
+                controllerChanges.insert(padTable->item(row, 0)->text(), padTable->item(row, 2)->text());
             }
-            QJsonObject updatedController = controller;
-            if (updatedTips.isEmpty()) updatedController.remove(QStringLiteral("tips"));
-            else updatedController.insert(QStringLiteral("tips"), updatedTips);
-            root.insert(QStringLiteral("virtualGamepad"), updatedController);
         }
+        root = gamepad::withPresetTips(root, touchChanges, controllerChanges);
         const QByteArray updated = QJsonDocument(root).toJson(QJsonDocument::Indented);
         const QFileInfo target(m_activeKeymapFilePath);
         if (!QDir().mkpath(target.absolutePath())) {

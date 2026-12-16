@@ -1,4 +1,5 @@
 #include "../QtScrcpy/gamepad/gamepadpreset.h"
+#include "../QtScrcpy/gamepad/presettips.h"
 #include <cassert>
 #include <QFile>
 
@@ -41,5 +42,27 @@ int main()
     const QJsonObject savedController = QJsonDocument::fromJson(preset).object().value("virtualGamepad").toObject();
     assert(savedController.value("tips").toObject().value("A").toString() == "Dodge");
     assert(gamepad::presetLayout(preset, &bindings, &error) && bindings.size() == 1);
+    const QJsonObject original = QJsonDocument::fromJson(R"({"switchKey":"Key_F","keyMapNodes":[{"key":"Key_Q","comment":"Old","custom":42}],"virtualGamepad":{"version":1,"bindings":{"A":["Key_J"]},"tips":{"A":"Old","Other":"Keep"}}})").object();
+    QMap<int, QString> touchTips;
+    touchTips.insert(0, "New touch");
+    touchTips.insert(7, "Ignored out of range");
+    QMap<QString, QString> padTips;
+    padTips.insert("A", "New pad");
+    const QJsonObject edited = gamepad::withPresetTips(original, touchTips, padTips);
+    assert(edited.value("switchKey").toString() == "Key_F");
+    const QJsonObject editedNode = edited.value("keyMapNodes").toArray().at(0).toObject();
+    assert(editedNode.value("comment").toString() == "New touch");
+    assert(editedNode.value("custom").toInt() == 42 && editedNode.value("key").toString() == "Key_Q");
+    const QJsonObject editedPad = edited.value("virtualGamepad").toObject();
+    assert(editedPad.value("bindings").toObject().value("A").toArray().at(0).toString() == "Key_J");
+    assert(editedPad.value("tips").toObject().value("A").toString() == "New pad");
+    assert(editedPad.value("tips").toObject().value("Other").toString() == "Keep");
+    touchTips[0].clear();
+    padTips["A"].clear();
+    const QJsonObject cleared = gamepad::withPresetTips(edited, touchTips, padTips);
+    assert(!cleared.value("keyMapNodes").toArray().at(0).toObject().contains("comment"));
+    assert(!cleared.value("virtualGamepad").toObject().value("tips").toObject().contains("A"));
+    const QJsonObject noPad = gamepad::withPresetTips(QJsonDocument::fromJson(touch).object(), touchTips, padTips);
+    assert(!noPad.contains("virtualGamepad"));
     assert(!gamepad::withPresetLayout(touch, "{}", &preset, &error));
 }
