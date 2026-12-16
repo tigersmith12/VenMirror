@@ -1217,7 +1217,7 @@ void VideoForm::openKeymapEditor(const QString &filePath, const QString &jsonTex
         QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonText.toUtf8(), &parseError);
         Q_UNUSED(jsonDoc)
         if (parseError.error != QJsonParseError::NoError) {
-            startHint = QString("The file is not valid JSON; starting with an empty keymap.");
+            startHint = tr("The file is not valid JSON; starting with an empty keymap.");
         }
         m_editKeyMap->loadKeyMap(jsonText);
         // Si el JSON no traía una tecla de cambio válida, loadKeyMap deja
@@ -1317,7 +1317,7 @@ QString VideoForm::sanitizeKeymapFileName(const QString &name) const
 bool VideoForm::saveKeymapEdit()
 {
     if (m_editKeyMap.isNull() || m_editFilePath.isEmpty()) {
-        setEditHint(QString("No file is available to save the keymap."));
+        setEditHint(tr("No file is available to save the keymap."));
         update();
         return false;
     }
@@ -1328,22 +1328,22 @@ bool VideoForm::saveKeymapEdit()
     // sin preguntar; si es otro archivo que ya existe, se confirma.
     bool ok = false;
     QString currentBase = QFileInfo(m_editFilePath).completeBaseName();
-    QString name = QInputDialog::getText(this, "Save keymap", "Keymap name:",
+    QString name = QInputDialog::getText(this, tr("Save keymap"), tr("Keymap name:"),
                                          QLineEdit::Normal, currentBase, &ok);
     if (!ok) {
         return false;
     }
     QString fileName = sanitizeKeymapFileName(name);
     if (fileName.isEmpty()) {
-        setEditHint(QString("Invalid name. Use only letters, numbers, hyphens, underscores and periods."));
+        setEditHint(tr("Invalid name. Use only letters, numbers, hyphens, underscores and periods."));
         update();
         return false;
     }
     QString newPath = QFileInfo(m_editFilePath).dir().filePath(fileName);
     bool sameFile = QFileInfo(newPath).absoluteFilePath() == QFileInfo(m_editFilePath).absoluteFilePath();
     if (!sameFile && QFile::exists(newPath)) {
-        if (QMessageBox::question(this, "Save keymap",
-                                  QString("\"%1\" already exists. Overwrite it?").arg(fileName),
+        if (QMessageBox::question(this, tr("Save keymap"),
+                                  tr("\"%1\" already exists. Overwrite it?").arg(fileName),
                                   QMessageBox::Yes | QMessageBox::No,
                                   QMessageBox::No) != QMessageBox::Yes) {
             return false;
@@ -1358,8 +1358,8 @@ bool VideoForm::saveKeymapEdit()
         // Dialog refresca la lista de mapas y selecciona el nuevo archivo.
         emit keymapSaved(fileName);
     }
-    setEditHint(renamed ? QString("Keymap saved as %1 and applied").arg(fileName)
-                        : QString("Keymap saved and applied"));
+    setEditHint(renamed ? tr("Keymap saved as %1 and applied").arg(fileName)
+                        : tr("Keymap saved and applied"));
     update();
     // Mostrar la confirmación ~2 s y luego salir del modo edición.
     QTimer::singleShot(2000, this, [this]() { exitKeymapEdit(); });
@@ -1369,7 +1369,7 @@ bool VideoForm::saveKeymapEdit()
 bool VideoForm::writeKeymapEditFile(const QString &path)
 {
     if (m_editKeyMap.isNull() || path.isEmpty()) {
-        setEditHint(QString("No file is available to save the keymap."));
+        setEditHint(tr("No file is available to save the keymap."));
         update();
         return false;
     }
@@ -1389,14 +1389,14 @@ bool VideoForm::writeKeymapEditFile(const QString &path)
                 && (checkMap.getSwitchKey() == m_editKeyMap->getSwitchKey());
     }
     if (!valid) {
-        setEditHint(QString("Error: the generated keymap is invalid and was not saved."));
+        setEditHint(tr("Error: the generated keymap is invalid and was not saved."));
         update();
         return false;
     }
 
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
-        setEditHint(QString("Error: could not write %1").arg(path));
+        setEditHint(tr("Error: could not write %1").arg(path));
         update();
         return false;
     }
@@ -1410,7 +1410,7 @@ bool VideoForm::writeKeymapEditFile(const QString &path)
     out.flush();
     file.close();
     if (file.error() != QFile::NoError) {
-        setEditHint(QString("Error: could not write %1").arg(path));
+        setEditHint(tr("Error: could not write %1").arg(path));
         update();
         return false;
     }
@@ -1435,11 +1435,11 @@ QString VideoForm::editDefaultHint() const
 {
     // Fase 3: la pista muestra siempre la tecla de cambio actual.
     // v1.1.0: también F1 (ver el mapa) y Ctrl+Mayús+S (guardar como).
-    const QString keys = QString("Click: select · Drag: move · Key: assign · Delete: remove · Ctrl+D: duplicate · Ctrl+S: save · Ctrl+Shift+S: save as · F1: view map · Esc: exit");
+    const QString keys = tr("Click: select · Drag: move · Key: assign · Delete: remove · Ctrl+D: duplicate · Ctrl+S: save · Ctrl+Shift+S: save as · F1: view map · Esc: exit");
     if (m_editKeyMap.isNull()) {
         return keys;
     }
-    return QString("Switch: %1 · %2").arg(editSwitchKeyLabel(), keys);
+    return tr("Switch: %1 · %2").arg(editSwitchKeyLabel(), keys);
 }
 
 QString VideoForm::editSwitchKeyLabel() const
@@ -1548,7 +1548,7 @@ void VideoForm::editToggleMouseMoveMap()
         // Quitar el nodo desplaza los índices: no queda selección válida.
         m_editSelected = -1;
         m_editAwaitingKey = -1;
-        setEditHint(QString("Mouse camera disabled."));
+        setEditHint(tr("Mouse camera disabled."));
     } else {
         m_editKeyMap->setMouseMoveMap(editDefaultMouseMoveNode());
         // Seleccionar el nodo nuevo para poder arrastrarlo a su sitio.
@@ -1561,7 +1561,7 @@ void VideoForm::editToggleMouseMoveMap()
                 break;
             }
         }
-        setEditHint(QString("Mouse camera enabled. Drag it to move the starting point."));
+        setEditHint(tr("Mouse camera enabled. Drag it to move the starting point."));
     }
     update();
 }
@@ -1640,17 +1640,17 @@ QString VideoForm::editNodeDescription(const KeyMap::KeyMapNode &node) const
     switch (node.type) {
     case KeyMap::KMT_CLICK:
     case KeyMap::KMT_CLICK_TWICE:
-        return QString("Tap %1").arg(pos);
+        return tr("Tap %1").arg(pos);
     case KeyMap::KMT_CLICK_MULTI:
-        return QString("Multi-tap %1").arg(pos);
+        return tr("Multi-tap %1").arg(pos);
     case KeyMap::KMT_STEER_WHEEL:
-        return QString("Joystick (move) %1").arg(pos);
+        return tr("Joystick (move) %1").arg(pos);
     case KeyMap::KMT_DRAG:
-        return QString("Drag %1").arg(pos);
+        return tr("Drag %1").arg(pos);
     case KeyMap::KMT_MOUSE_MOVE:
-        return QString("Mouse camera %1").arg(pos);
+        return tr("Mouse camera %1").arg(pos);
     case KeyMap::KMT_ANDROID_KEY:
-        return QString("Android key %1").arg(pos);
+        return tr("Android key %1").arg(pos);
     default:
         return pos;
     }
@@ -1667,7 +1667,7 @@ QString VideoForm::editNodeListLabel(const KeyMap::KeyMapNode &node) const
             .arg(editKeyLabel(node.data.steerWheel.right.type, node.data.steerWheel.right.key));
     }
     if (node.type == KeyMap::KMT_MOUSE_MOVE) {
-        return QString("Mouse");
+        return tr("Mouse");
     }
     return editNodeKeyLabel(node);
 }
@@ -1701,15 +1701,15 @@ void VideoForm::paintKeymapOverlay(QPainter *painter)
     lineFont.setPointSize(10);
     QStringList lines;
     if (nodes.isEmpty()) {
-        lines << QString("No active keymap")
-              << QString("Apply a keymap using the Apply button.");
+        lines << tr("No active keymap")
+              << tr("Apply a keymap using the Apply button.");
     } else {
         KeyMap::ActionType switchType = m_overlayKeyMap->isSwitchOnKeyboard() ? KeyMap::AT_KEY : KeyMap::AT_MOUSE;
-        lines << QString("Active keymap — release F1 to hide · Switch: %1")
+        lines << tr("Active keymap — release F1 to hide · Switch: %1")
                      .arg(editKeyLabel(switchType, m_overlayKeyMap->getSwitchKey()));
         for (const KeyMap::KeyMapNode &node : nodes) {
             if (node.type == KeyMap::KMT_MOUSE_MOVE) {
-                lines << QString("Mouse — %1").arg(editNodeDescription(node));
+                lines << tr("Mouse — %1").arg(editNodeDescription(node));
             } else {
                 lines << QString("%1 — %2").arg(editNodeListLabel(node), editNodeDescription(node));
             }
@@ -1751,7 +1751,7 @@ void VideoForm::paintKeymapOverlay(QPainter *painter)
     if (lines.size() > shownLines) {
         p.setPen(QColor(255, 255, 255, 180));
         p.drawText(QRect(panelX + 10, y, panelWidth - 20, lineHeight), Qt::AlignLeft | Qt::AlignVCenter,
-                   QString("… and %1 more").arg(lines.size() - shownLines));
+                   tr("… and %1 more").arg(lines.size() - shownLines));
     }
 }
 
@@ -1766,9 +1766,9 @@ void VideoForm::editOpenSteerWheelKeysDialog(int index)
     }
     const KeyMap::KeyMapNode &node = nodes.at(index);
     QDialog dlg(this);
-    dlg.setWindowTitle("Joystick keys");
+    dlg.setWindowTitle(tr("Joystick keys"));
     QFormLayout *layout = new QFormLayout(&dlg);
-    const char *names[4] = { "Up", "Down", "Left", "Right" };
+    const char *names[4] = { tr("Up"), tr("Down"), tr("Left"), tr("Right") };
     int keys[4] = { node.data.steerWheel.up.key, node.data.steerWheel.down.key,
                     node.data.steerWheel.left.key, node.data.steerWheel.right.key };
     QPushButton *buttons[4];
@@ -1777,7 +1777,7 @@ void VideoForm::editOpenSteerWheelKeysDialog(int index)
         buttons[i]->installEventFilter(this);
         layout->addRow(QString::fromUtf8(names[i]), buttons[i]);
     }
-    QLabel *status = new QLabel("Press a button, then a key to change it. F1 and the switch key cannot be used.", &dlg);
+    QLabel *status = new QLabel(tr("Press a button, then a key to change it. F1 and the switch key cannot be used."), &dlg);
     status->setWordWrap(true);
     layout->addRow(status);
     QDialogButtonBox *box = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
@@ -1793,9 +1793,9 @@ void VideoForm::editOpenSteerWheelKeysDialog(int index)
         QPushButton *btn = buttons[i];
         connect(btn, &QPushButton::clicked, this, [this, i, btn]() {
             m_steerCaptureField = i;
-            btn->setText("Press a key…");
+            btn->setText(tr("Press a key…"));
             if (!m_steerStatus.isNull()) {
-                m_steerStatus->setText("Press a key (Esc to cancel). F1 and the switch key cannot be used.");
+                m_steerStatus->setText(tr("Press a key (Esc to cancel). F1 and the switch key cannot be used."));
             }
         });
     }
@@ -1815,9 +1815,9 @@ void VideoForm::editOpenSteerWheelKeysDialog(int index)
         return;
     }
     if (m_editKeyMap->setSteerWheelKeys(index, m_steerKeys[0], m_steerKeys[1], m_steerKeys[2], m_steerKeys[3])) {
-        setEditHint(QString("Joystick keys updated."));
+        setEditHint(tr("Joystick keys updated."));
     } else {
-        setEditHint(QString("Could not change joystick keys."));
+        setEditHint(tr("Could not change joystick keys."));
     }
     update();
 }
@@ -1845,7 +1845,7 @@ bool VideoForm::eventFilter(QObject *watched, QEvent *event)
         m_steerCaptureField = -1;
         restoreButtons();
         if (!m_steerStatus.isNull()) {
-            m_steerStatus->setText("Key capture cancelled.");
+            m_steerStatus->setText(tr("Key capture cancelled."));
         }
         return true;
     }
@@ -1854,33 +1854,33 @@ bool VideoForm::eventFilter(QObject *watched, QEvent *event)
     }
     if (ke->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier)) {
         if (!m_steerStatus.isNull()) {
-            m_steerStatus->setText("Keys with Ctrl/Alt cannot be assigned.");
+            m_steerStatus->setText(tr("Keys with Ctrl/Alt cannot be assigned."));
         }
         return true;
     }
     if (key == Qt::Key_F1) {
         if (!m_steerStatus.isNull()) {
-            m_steerStatus->setText("F1 is reserved for viewing the keymap.");
+            m_steerStatus->setText(tr("F1 is reserved for viewing the keymap."));
         }
         return true;
     }
     if (!m_editKeyMap.isNull() && m_editKeyMap->isSwitchOnKeyboard() && key == m_editKeyMap->getSwitchKey()) {
         if (!m_steerStatus.isNull()) {
-            m_steerStatus->setText("That key is the keymap switch key.");
+            m_steerStatus->setText(tr("That key is the keymap switch key."));
         }
         return true;
     }
     for (int i = 0; i < 4; ++i) {
         if (i != m_steerCaptureField && m_steerKeys[i] == key) {
             if (!m_steerStatus.isNull()) {
-                m_steerStatus->setText("That key is already used by another joystick direction.");
+                m_steerStatus->setText(tr("That key is already used by another joystick direction."));
             }
             return true;
         }
     }
     if (editKeyUsedByOtherNode(m_steerDlgIndex, KeyMap::AT_KEY, key)) {
         if (!m_steerStatus.isNull()) {
-            m_steerStatus->setText("That key is already used by another control.");
+            m_steerStatus->setText(tr("That key is already used by another control."));
         }
         return true;
     }
@@ -1890,7 +1890,7 @@ bool VideoForm::eventFilter(QObject *watched, QEvent *event)
     }
     m_steerCaptureField = -1;
     if (!m_steerStatus.isNull()) {
-        m_steerStatus->setText("Key assigned. Press OK to apply.");
+        m_steerStatus->setText(tr("Key assigned. Press OK to apply."));
     }
     return true;
 }
@@ -1996,25 +1996,32 @@ QVector<VideoForm::EditPaletteButton> VideoForm::editPaletteButtons(const QRect 
     }
     struct ToolDef { const char *id; const char *text; int width; };
     static const ToolDef tools[] = {
-        { "click", "Tap", 62 },
-        { "wheel", "Joystick", 76 },
-        { "aim", "Aim", 62 },
-        { "drag", "Drag", 76 },
-        { "switch", "Switch", 68 },
-        { "camera", "Camera", 68 },
+        { "click", QT_TR_NOOP("Tap"), 62 },
+        { "wheel", QT_TR_NOOP("Joystick"), 76 },
+        { "aim", QT_TR_NOOP("Aim"), 62 },
+        { "drag", QT_TR_NOOP("Drag"), 76 },
+        { "switch", QT_TR_NOOP("Switch"), 68 },
+        { "camera", QT_TR_NOOP("Camera"), 68 },
     };
     static const ToolDef actions[] = {
-        { "save", "Save", 68 },
-        { "exit", "Exit", 54 },
+        { "save", QT_TR_NOOP("Save"), 68 },
+        { "exit", QT_TR_NOOP("Exit"), 54 },
     };
     const int margin = 6;
     const int gap = 6;
+    QFont buttonFont = font();
+    buttonFont.setPointSize(10);
+    buttonFont.setBold(true);
+    const QFontMetrics metrics(buttonFont);
+    auto buttonWidth = [&](const ToolDef &def) {
+        return qMax(def.width, metrics.horizontalAdvance(tr(def.text)) + 20);
+    };
     int needed = 0;
     for (const ToolDef &t : tools) {
-        needed += t.width + gap;
+        needed += buttonWidth(t) + gap;
     }
     for (const ToolDef &a : actions) {
-        needed += a.width + gap;
+        needed += buttonWidth(a) + gap;
     }
     needed -= gap;
     int avail = bar.width() - margin * 2;
@@ -2024,19 +2031,19 @@ QVector<VideoForm::EditPaletteButton> VideoForm::editPaletteButtons(const QRect 
     }
     int x = bar.x() + margin;
     for (const ToolDef &t : tools) {
-        int w = qMax(40, int(t.width * scale));
-        buttons.append({ QString::fromUtf8(t.id), QString::fromUtf8(t.text), QRect(x, bar.y(), w, bar.height()) });
+        int w = qMax(40, int(buttonWidth(t) * scale));
+        buttons.append({ QString::fromUtf8(t.id), tr(t.text), QRect(x, bar.y(), w, bar.height()) });
         x += w + gap;
     }
     int actionW = 0;
     for (const ToolDef &a : actions) {
-        actionW += qMax(40, int(a.width * scale));
+        actionW += qMax(40, int(buttonWidth(a) * scale));
     }
     actionW += gap * (2 - 1);
     int ax = bar.right() - margin - actionW + 1;
     for (const ToolDef &a : actions) {
-        int w = qMax(40, int(a.width * scale));
-        buttons.append({ QString::fromUtf8(a.id), QString::fromUtf8(a.text), QRect(ax, bar.y(), w, bar.height()) });
+        int w = qMax(40, int(buttonWidth(a) * scale));
+        buttons.append({ QString::fromUtf8(a.id), tr(a.text), QRect(ax, bar.y(), w, bar.height()) });
         ax += w + gap;
     }
     return buttons;
@@ -2179,15 +2186,15 @@ QString VideoForm::editKeyLabel(KeyMap::ActionType type, int key) const
     if (type == KeyMap::AT_MOUSE) {
         QString name = m_editKeyMap.isNull() ? QString() : m_editKeyMap->keyName(type, key);
         if (name == "LeftButton") {
-            return QString("Left click");
+            return tr("Left click");
         }
         if (name == "RightButton") {
-            return QString("Right click");
+            return tr("Right click");
         }
         if (name == "MiddleButton") {
-            return QString("Middle click");
+            return tr("Middle click");
         }
-        return name.isEmpty() ? QString("Click") : name;
+        return name.isEmpty() ? tr("Click") : name;
     }
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     QString text = QKeySequence(QKeyCombination(Qt::NoModifier, Qt::Key(key))).toString();
@@ -2213,7 +2220,7 @@ QString VideoForm::editNodeKeyLabel(const KeyMap::KeyMapNode &node) const
         }
         return editKeyLabel(node.data.androidKey.keyNode.type, node.data.androidKey.keyNode.key);
     case KeyMap::KMT_MOUSE_MOVE:
-        return QString("Camera");
+        return tr("Camera");
     case KeyMap::KMT_STEER_WHEEL:
         return QString("Joystick");
     default:
@@ -2332,7 +2339,7 @@ void VideoForm::editDrawNode(QPainter *p, const KeyMap::KeyMapNode &node, int in
         QFont smallFont = labelFont;
         smallFont.setPointSize(9);
         p->setFont(smallFont);
-        p->drawText(QRect(center.x() - 30, center.y() + 12, 60, 15), Qt::AlignCenter, QString("Camera"));
+        p->drawText(QRect(center.x() - 30, center.y() + 12, 60, 15), Qt::AlignCenter, tr("Camera"));
         p->setFont(labelFont);
         break;
     }
@@ -2510,7 +2517,7 @@ void VideoForm::editPlaceNode(const QPointF &rel)
         return;
     }
     if (!m_editKeyMap->addNode(node)) {
-        setEditHint(QString("Could not add the control."));
+        setEditHint(tr("Could not add the control."));
         update();
         return;
     }
@@ -2518,10 +2525,10 @@ void VideoForm::editPlaceNode(const QPointF &rel)
     m_editSelected = index;
     if (tool == EditTool::SteerWheel) {
         m_editAwaitingKey = -1;
-        setEditHint(QString("Joystick placed (WASD). Drag it to move it."));
+        setEditHint(tr("Joystick placed (WASD). Drag it to move it."));
     } else {
         m_editAwaitingKey = index;
-        setEditHint(QString("Press a key to assign the control… (Esc to cancel)"));
+        setEditHint(tr("Press a key to assign the control… (Esc to cancel)"));
     }
     update();
 }
@@ -2541,7 +2548,7 @@ void VideoForm::editDuplicateNode(int index)
     // duplicados. La cámara tampoco: solo puede haber una y addNode
     // reemplazaría la original. En ambos casos, colocar uno nuevo.
     if (src.type == KeyMap::KMT_STEER_WHEEL || src.type == KeyMap::KMT_MOUSE_MOVE) {
-        setEditHint(QString("This control cannot be duplicated; place a new one."));
+        setEditHint(tr("This control cannot be duplicated; place a new one."));
         update();
         return;
     }
@@ -2581,13 +2588,13 @@ void VideoForm::editDuplicateNode(int index)
     }
     editClearNodeKeys(copy);
     if (!m_editKeyMap->addNode(copy)) {
-        setEditHint(QString("Could not duplicate the control."));
+        setEditHint(tr("Could not duplicate the control."));
         update();
         return;
     }
     m_editSelected = m_editKeyMap->keyMapNodes().size() - 1;
     m_editAwaitingKey = m_editSelected;
-    setEditHint(QString("Copy created: press a key to assign it… (Esc to cancel)"));
+    setEditHint(tr("Copy created: press a key to assign it… (Esc to cancel)"));
     update();
 }
 
@@ -2671,11 +2678,11 @@ bool VideoForm::editHandleMousePress(QMouseEvent *event)
             if (paletteHit.isEmpty()) {
                 int mouseKey = (event->button() == Qt::LeftButton) ? Qt::LeftButton : Qt::RightButton;
                 if (editKeyUsedByNode(KeyMap::AT_MOUSE, mouseKey)) {
-                    setEditHint(QString("That button is already used by a control; choose another."));
+                    setEditHint(tr("That button is already used by a control; choose another."));
                 } else {
                     m_editKeyMap->setSwitchKey(KeyMap::AT_MOUSE, mouseKey);
                     m_editAwaitingSwitchKey = false;
-                    setEditHint(QString("Switch key: %1").arg(editSwitchKeyLabel()));
+                    setEditHint(tr("Switch key: %1").arg(editSwitchKeyLabel()));
                 }
                 update();
                 event->accept();
@@ -2706,25 +2713,25 @@ bool VideoForm::editHandleMousePress(QMouseEvent *event)
         }
         if (hit == "click") {
             m_editTool = (m_editTool == EditTool::Click) ? EditTool::None : EditTool::Click;
-            setEditHint(m_editTool == EditTool::Click ? QString("Tap: click the video to place it.")
+            setEditHint(m_editTool == EditTool::Click ? tr("Tap: click the video to place it.")
                                                       : editDefaultHint());
         } else if (hit == "wheel") {
             m_editTool = (m_editTool == EditTool::SteerWheel) ? EditTool::None : EditTool::SteerWheel;
-            setEditHint(m_editTool == EditTool::SteerWheel ? QString("Joystick: click the video to place it (WASD).")
+            setEditHint(m_editTool == EditTool::SteerWheel ? tr("Joystick: click the video to place it (WASD).")
                                                            : editDefaultHint());
         } else if (hit == "aim") {
             m_editTool = (m_editTool == EditTool::Aim) ? EditTool::None : EditTool::Aim;
-            setEditHint(m_editTool == EditTool::Aim ? QString("Aim: click the video to place it.")
+            setEditHint(m_editTool == EditTool::Aim ? tr("Aim: click the video to place it.")
                                                     : editDefaultHint());
         } else if (hit == "drag") {
             m_editTool = (m_editTool == EditTool::Drag) ? EditTool::None : EditTool::Drag;
-            setEditHint(m_editTool == EditTool::Drag ? QString("Drag: click the video to place the start point.")
+            setEditHint(m_editTool == EditTool::Drag ? tr("Drag: click the video to place the start point.")
                                                      : editDefaultHint());
         } else if (hit == "switch") {
             m_editAwaitingSwitchKey = !m_editAwaitingSwitchKey;
             m_editTool = EditTool::None;
             m_editAwaitingKey = -1;
-            setEditHint(m_editAwaitingSwitchKey ? QString("Press a key or click to assign the switch key… (Esc to cancel)")
+            setEditHint(m_editAwaitingSwitchKey ? tr("Press a key or click to assign the switch key… (Esc to cancel)")
                                                 : editDefaultHint());
         } else if (hit == "camera") {
             m_editTool = EditTool::None;
@@ -2757,9 +2764,9 @@ bool VideoForm::editHandleMousePress(QMouseEvent *event)
             m_editDragEndPendingValid = true;
         }
         if (m_editKeyMap->keyMapNodes().at(hitNode).type == KeyMap::KMT_STEER_WHEEL) {
-            setEditHint(QString("Joystick selected. Double-click to change its keys."));
+            setEditHint(tr("Joystick selected. Double-click to change its keys."));
         } else {
-            setEditHint(QString("Control selected. Drag it to move it or press a key to change it."));
+            setEditHint(tr("Control selected. Drag it to move it or press a key to change it."));
         }
         update();
         event->accept();
@@ -2883,18 +2890,18 @@ void VideoForm::editHandleKeyPress(QKeyEvent *event)
             return;
         }
         if (key == Qt::Key_F1) {
-            setEditHint(QString("F1 is reserved for viewing the keymap; choose another key."));
+            setEditHint(tr("F1 is reserved for viewing the keymap; choose another key."));
             update();
             return;
         }
         if (editKeyUsedByNode(KeyMap::AT_KEY, key)) {
-            setEditHint(QString("That key is already used by a control; choose another."));
+            setEditHint(tr("That key is already used by a control; choose another."));
             update();
             return;
         }
         m_editKeyMap->setSwitchKey(KeyMap::AT_KEY, key);
         m_editAwaitingSwitchKey = false;
-        setEditHint(QString("Switch key: %1").arg(editSwitchKeyLabel()));
+        setEditHint(tr("Switch key: %1").arg(editSwitchKeyLabel()));
         update();
         return;
     }
@@ -2910,24 +2917,24 @@ void VideoForm::editHandleKeyPress(QKeyEvent *event)
             return;
         }
         if (key == Qt::Key_F1) {
-            setEditHint(QString("F1 is reserved for viewing the keymap; choose another key."));
+            setEditHint(tr("F1 is reserved for viewing the keymap; choose another key."));
             update();
             return;
         }
         if (key == m_editKeyMap->getSwitchKey()) {
-            setEditHint(QString("That is the keymap switch key; choose another."));
+            setEditHint(tr("That is the keymap switch key; choose another."));
             update();
             return;
         }
         if (editKeyUsedByOtherNode(m_editAwaitingKey, KeyMap::AT_KEY, key)) {
-            setEditHint(QString("That key is already used by another control; choose another."));
+            setEditHint(tr("That key is already used by another control; choose another."));
             update();
             return;
         }
         if (m_editKeyMap->setNodeKey(m_editAwaitingKey, KeyMap::AT_KEY, key)) {
-            setEditHint(QString("Key assigned: %1").arg(editKeyLabel(KeyMap::AT_KEY, key)));
+            setEditHint(tr("Key assigned: %1").arg(editKeyLabel(KeyMap::AT_KEY, key)));
         } else {
-            setEditHint(QString("That key cannot be assigned to this control."));
+            setEditHint(tr("That key cannot be assigned to this control."));
         }
         m_editAwaitingKey = -1;
         update();
@@ -2946,7 +2953,7 @@ void VideoForm::editHandleKeyPress(QKeyEvent *event)
     }
     if (key == Qt::Key_Delete || key == Qt::Key_Backspace) {
         if (m_editKeyMap->removeNode(m_editSelected)) {
-            setEditHint(QString("Control deleted."));
+            setEditHint(tr("Control deleted."));
         }
         m_editSelected = -1;
         m_editAwaitingKey = -1;
@@ -2962,22 +2969,22 @@ void VideoForm::editHandleKeyPress(QKeyEvent *event)
         return;
     }
     if (key == Qt::Key_F1) {
-        setEditHint(QString("F1 is reserved for viewing the keymap; choose another key."));
+        setEditHint(tr("F1 is reserved for viewing the keymap; choose another key."));
         update();
         return;
     }
     if (key == m_editKeyMap->getSwitchKey()) {
-        setEditHint(QString("That is the keymap switch key; choose another."));
+        setEditHint(tr("That is the keymap switch key; choose another."));
         update();
         return;
     }
     if (editKeyUsedByOtherNode(m_editSelected, KeyMap::AT_KEY, key)) {
-        setEditHint(QString("That key is already used by another control; choose another."));
+        setEditHint(tr("That key is already used by another control; choose another."));
         update();
         return;
     }
     if (m_editKeyMap->setNodeKey(m_editSelected, KeyMap::AT_KEY, key)) {
-        setEditHint(QString("Key assigned: %1").arg(editKeyLabel(KeyMap::AT_KEY, key)));
+        setEditHint(tr("Key assigned: %1").arg(editKeyLabel(KeyMap::AT_KEY, key)));
         update();
     }
 }

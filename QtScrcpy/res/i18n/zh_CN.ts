@@ -299,6 +299,250 @@
         <source>Open directory failed</source>
         <translation>打开目录失败</translation>
     </message>
+    <message>
+        <source>Pairing failed. Check the 6-digit code and port, then try again.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Paired successfully. Searching for the connection port...</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Takes effect after restarting VenMirror.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The settings were saved to config.ini. Restart VenMirror for all changes to take effect.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No device is connected to edit the keymap</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No active video window is available to edit the keymap</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Keymap "%1" was not found.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Save profile</source>
+        <translation>保存配置</translation>
+    </message>
+    <message>
+        <source>First select a keymap.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Profile name:</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Game package (optional):</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Could not write profiles.json to the keymap folder.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Profile saved: %1 -&gt; %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Import keymap</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Keymaps (*.json)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>导入</translation>
+    </message>
+    <message>
+        <source>Could not read the selected file.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The file is not a valid keymap (missing "keyMapNodes").</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A keymap named "%1" already exists. Overwrite it?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Could not copy the file to the keymap folder.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Keymap imported: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <source>Export keymap</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The file is already in that location.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>"%1" already exists. Overwrite it?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Could not export the keymap.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Keymap exported: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>WiFi via USB (first time)</source>
+        <translation>通过 USB 连接 WiFi（首次）</translation>
+    </message>
+    <message>
+        <source>WiFi without USB (wireless debugging, Android 11+)</source>
+        <translation>无需 USB 的 WiFi（无线调试，Android 11+）</translation>
+    </message>
+    <message>
+        <source>Phone IP:</source>
+        <translation>手机 IP：</translation>
+    </message>
+    <message>
+        <source>e.g. 37099</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Pairing port:</source>
+        <translation>配对端口：</translation>
+    </message>
+    <message>
+        <source>Code (6 digits):</source>
+        <translation>配对码（6 位）：</translation>
+    </message>
+    <message>
+        <source>e.g. 39543</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Connection port:</source>
+        <translation>连接端口：</translation>
+    </message>
+    <message>
+        <source>Pair</source>
+        <translation>配对</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>连接</translation>
+    </message>
+    <message>
+        <source>Search WiFi</source>
+        <translation>搜索 WiFi</translation>
+    </message>
+    <message>
+        <source>Show QR</source>
+        <translation>显示二维码</translation>
+    </message>
+    <message>
+        <source>On your phone: Settings &gt; Developer options &gt; Wireless debugging &gt; “Pair device with pairing code” (or with QR code). Without USB, Android 11 or later is required; on Android 10 or earlier use “WiFi via USB”.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Enter the phone IP address (e.g. 192.168.0.1).</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Enter the pairing port shown on the phone.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The pairing code must have 6 digits.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Pairing with %1:%2...</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Enter the connection port shown on the phone.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Searching for phones on WiFi (mDNS)...</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Scan the QR code on your phone: Wireless debugging &gt; Pair device with QR code.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Could not generate the QR code.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Pair with QR code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>On your phone: Settings &gt; Developer options &gt; Wireless debugging &gt; “Pair device with QR code” and scan this code. The code expires after 2 minutes. If this window closes, press “Show QR” again.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Timed out: the phone did not scan the QR code. Press “Show QR” again.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Paired, but the connection port did not appear. Wait a few seconds and press “Search WiFi”.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Connecting to %1 over WiFi...</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Phone found via QR (%1). Pairing...</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>mDNS found no phones. Scanning port 5555...</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Found %1 phone(s) over WiFi: %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Scanning port 5555 on the local network (this takes a few seconds)...</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No phones were found with port 5555 open. First enable wireless debugging on the phone or connect via USB once.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Found %1 phone(s) on port 5555: %2</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>PresetConfigDialog</name>
@@ -442,6 +686,314 @@
     <message>
         <source>file does not exist</source>
         <translation>文件不存在</translation>
+    </message>
+    <message>
+        <source>The file is not valid JSON; starting with an empty keymap.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No file is available to save the keymap.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Save keymap</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Keymap name:</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Invalid name. Use only letters, numbers, hyphens, underscores and periods.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>"%1" already exists. Overwrite it?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Keymap saved as %1 and applied</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Keymap saved and applied</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Error: the generated keymap is invalid and was not saved.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Error: could not write %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Click: select · Drag: move · Key: assign · Delete: remove · Ctrl+D: duplicate · Ctrl+S: save · Ctrl+Shift+S: save as · F1: view map · Esc: exit</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Switch: %1 · %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Mouse camera disabled.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Mouse camera enabled. Drag it to move the starting point.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Tap %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Multi-tap %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Joystick (move) %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Drag %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Mouse camera %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Android key %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Mouse</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No active keymap</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Apply a keymap using the Apply button.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Active keymap — release F1 to hide · Switch: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Mouse — %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>… and %1 more</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Joystick keys</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Up</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Down</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Press a button, then a key to change it. F1 and the switch key cannot be used.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Press a key…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Press a key (Esc to cancel). F1 and the switch key cannot be used.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Joystick keys updated.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Could not change joystick keys.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Key capture cancelled.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Keys with Ctrl/Alt cannot be assigned.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>F1 is reserved for viewing the keymap.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>That key is the keymap switch key.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>That key is already used by another joystick direction.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>That key is already used by another control.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Key assigned. Press OK to apply.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Tap</source>
+        <translation>点击</translation>
+    </message>
+    <message>
+        <source>Joystick</source>
+        <translation>摇杆</translation>
+    </message>
+    <message>
+        <source>Aim</source>
+        <translation>瞄准</translation>
+    </message>
+    <message>
+        <source>Drag</source>
+        <translation>拖动</translation>
+    </message>
+    <message>
+        <source>Switch</source>
+        <translation>切换</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>镜头</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>退出</translation>
+    </message>
+    <message>
+        <source>Left click</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Right click</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Middle click</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Click</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Could not add the control.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Joystick placed (WASD). Drag it to move it.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Press a key to assign the control… (Esc to cancel)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>This control cannot be duplicated; place a new one.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Could not duplicate the control.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Copy created: press a key to assign it… (Esc to cancel)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>That button is already used by a control; choose another.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Switch key: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Tap: click the video to place it.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Joystick: click the video to place it (WASD).</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Aim: click the video to place it.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Drag: click the video to place the start point.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Press a key or click to assign the switch key… (Esc to cancel)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Joystick selected. Double-click to change its keys.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Control selected. Drag it to move it or press a key to change it.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>F1 is reserved for viewing the keymap; choose another key.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>That key is already used by a control; choose another.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>That is the keymap switch key; choose another.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>That key is already used by another control; choose another.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Key assigned: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>That key cannot be assigned to this control.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Control deleted.</source>
+        <translation type="unfinished" />
     </message>
 </context>
 <context>
@@ -675,6 +1227,26 @@
     <message>
         <source>Encoder Settings...</source>
         <translation>编码器设置...</translation>
+    </message>
+    <message>
+        <source>Edit map</source>
+        <translation>编辑映射</translation>
+    </message>
+    <message>
+        <source>Profile:</source>
+        <translation>配置：</translation>
+    </message>
+    <message>
+        <source>Save profile</source>
+        <translation>保存配置</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>导入</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>导出</translation>
     </message>
 </context>
 </TS>
