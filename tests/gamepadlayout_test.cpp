@@ -1,4 +1,4 @@
-#include "../QtScrcpy/gamepad/gamepadlayout.h"
+#include "../QtScrcpy/gamepad/gamepadpreset.h"
 #include <cassert>
 #include <QFile>
 
@@ -26,4 +26,15 @@ int main()
     assert(!gamepad::parseLayout(R"({"version":1,"bindings":{"Unknown":[]}})", &bindings, &error));
     assert(!gamepad::parseLayout(R"({"version":2,"bindings":{}})", &bindings, &error));
     assert(!gamepad::parseLayout("{", &bindings, &error));
+    const QByteArray touch = R"({"switchKey":"Key_F","keyMapNodes":[],"other":"keep"})";
+    const QByteArray layout = R"({"version":1,"bindings":{"A":["Key_J"]}})";
+    QByteArray preset;
+    assert(gamepad::withPresetLayout(touch, layout, &preset, &error));
+    const QJsonObject object = QJsonDocument::fromJson(preset).object();
+    assert(object.value("switchKey").toString() == "Key_F");
+    assert(object.value("other").toString() == "keep");
+    assert(gamepad::presetLayout(preset, &bindings, &error) && bindings.size() == 1);
+    assert(gamepad::presetLayout(touch, &bindings, &error) && bindings.empty());
+    assert(!gamepad::presetLayout(R"({"virtualGamepad":3})", &bindings, &error));
+    assert(!gamepad::withPresetLayout(touch, "{}", &preset, &error));
 }

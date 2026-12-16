@@ -1,10 +1,10 @@
 # Virtual controller (experimental)
 
 VenMirror attempts to create an Xbox-style UHID controller when a phone connects.
-The game must support controllers. The controller mapping is active when the
-existing game keymap is active; unbound inputs continue through the normal touch
-keymap. A key bound to the controller is sent to the controller rather than to
-both mappings. F1 and the keymap's mode-switch input remain reserved.
+The game must support controllers. Controller bindings run when the existing
+game keymap is active; unbound inputs continue through the touch keymap. An input
+bound to the controller is sent to the controller rather than both mappings. F1
+and the keymap's mode-switch input remain reserved.
 
 VenMirror checks Android version and whether the adb shell user can read and
 write `/dev/uhid` before sending UHID messages. This check cannot guarantee
@@ -14,20 +14,26 @@ recognition and compatibility must be tested on the actual phone and game. If
 UHID creation fails on the server it may terminate the control connection.
 Camera mode does not use the controller.
 
-## Layouts
+## Named keymap and controller presets
 
-The shipped initial mapping is `keymap/gamepad/xbox-default.json`. In the video
-window, **Ctrl+Alt+L** imports a JSON layout. A successfully imported layout is
-saved in the application's user-data directory and reused on later connections.
-The import does not change the touch keymap. Use the controller icon in the
-video toolbar (or **Ctrl+Alt+G**) to edit the active controller layout. Select
-a control on the panel, then press its new key or mouse button; the clear and
-cancel-capture buttons are below the panel. Save applies the layout without
-changing the touch keymap.
+Use the existing keymap selector to choose and apply a preset. To add or change
+its controller bindings, click the controller icon in the video toolbar (or
+press **Ctrl+Alt+G**). Select a control, then press a key or mouse button; the
+clear and cancel-capture buttons are below the panel. Save and enter a preset
+name. The named preset appears in the same list as the touch keymaps and includes
+both the active touch map and its controller layout. The same name updates the
+active preset; a different name creates a copy (with overwrite confirmation).
 
-The format is versioned and maps each controller control to an array of Qt key
-names or mouse-button names. Multiple inputs can trigger one control, and an
-input can trigger multiple controls. For example:
+Presets without controller bindings retain their touch mappings and do not
+capture controller-bound inputs. Opening the mapper for such a preset starts
+with the earlier standalone controller layout if one exists, otherwise the
+shipped default `keymap/gamepad/xbox-default.json`. Save it under a preset name
+to use it. The earlier standalone file is not deleted. Saving a touch-map edit
+also preserves the preset's controller bindings.
+
+In the video window, **Ctrl+Alt+L** imports a controller-only JSON layout into a
+named copy of the active preset. The layout format maps controller controls to
+arrays of Qt key names or mouse-button names:
 
 ```json
 {
@@ -47,7 +53,8 @@ The supported controller names are `A`, `B`, `X`, `Y`, `LB`, `RB`, `LT`,
 `LeftButton`, `RightButton`, `MiddleButton`, `XButton1` and `XButton2`.
 Keyboard names use Qt's `Key_` names; `Key_F1` is reserved. The touch
 keymap's own switch input is not routed to the controller even if a layout
-binds it.
+binds it. Multiple inputs can trigger one control, and an input can trigger
+multiple controls.
 
 Sticks ramp to full deflection over approximately 500 ms and return to centre
 when released. Focus loss, opening the touch-map editor, changing maps, and

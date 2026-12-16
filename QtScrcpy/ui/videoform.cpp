@@ -40,6 +40,7 @@
 #endif
 
 #include "../gamepad/gamepadlayoutdialog.h"
+#include "../gamepad/gamepadpreset.h"
 #include "adbprocess.h"
 #include "config.h"
 #include "iconhelper.h"
@@ -114,17 +115,6 @@ void VideoForm::startVirtualGamepad()
     if (m_gamepadClosing || m_gamepadOpen || m_serial.isEmpty()) return;
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (!device || device->isCameraMode()) return;
-
-    const QString userLayout = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
-        .filePath(QStringLiteral("gamepad-layout.json"));
-    const QString defaultLayout = QDir(QString::fromLocal8Bit(qgetenv("QTSCRCPY_DEFAULT_KEYMAP_PATH")))
-        .filePath(QStringLiteral("gamepad/xbox-default.json"));
-    QFile file(QFileInfo::exists(userLayout) ? userLayout : defaultLayout);
-    QString error;
-    if (!file.open(QIODevice::ReadOnly) || !loadGamepadLayout(file.readAll(), &error)) {
-        qWarning() << "Virtual gamepad layout unavailable:" << file.fileName() << error;
-        return;
-    }
 
     const unsigned int generation = ++m_gamepadGeneration;
     const QString serial = m_serial;
@@ -227,15 +217,6 @@ Qt::MouseButtons VideoForm::gamepadForwardedButtons(Qt::MouseButtons buttons) co
     return buttons;
 }
 
-bool VideoForm::loadGamepadLayout(const QByteArray &json, QString *error)
-{
-    std::vector<gamepad::Binding> bindings;
-    if (!gamepad::parseLayout(json, &bindings, error)) return false;
-    resetVirtualGamepad();
-    gamepad::applyLayout(&m_gamepadState, bindings);
-    return true;
-}
-
 void VideoForm::importGamepadLayout()
 {
     if (m_editing) return;
@@ -260,50 +241,94 @@ void VideoForm::importGamepadLayout()
         return;
     }
     if (!saveGamepadLayout(json, &error)) {
-        QMessageBox::warning(this, tr("Controller layout"), error);
+        if (!error.isEmpty()) QMessageBox::warning(this, tr("Controller layout"), error);
         return;
     }
-    releaseHeldInputs();
-    gamepad::applyLayout(&m_gamepadState, bindings);
     if (!m_gamepadOpen) startVirtualGamepad();
 }
 
 bool VideoForm::saveGamepadLayout(const QByteArray &json, QString *error)
 {
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    if (dir.isEmpty() || !QDir().mkpath(dir)) {
-        if (error) *error = tr("Could not create the settings directory.");
+    QByteArray preset;
+    QByteArray current = m_activeKeymapJson.toUtf8();
+    if (current.trimmed().isEmpty()) current = QByteArrayLiteral("{\"switchKey\":\"Key_F\",\"keyMapNodes\":[]}");
+    if (!gamepad::withPresetLayout(current, json, &preset, error)) return false;
+
+    QString directory = QString::fromLocal8Bit(qgetenv("QTSCRCPY_KEYMAP_PATH"));
+    if (directory.isEmpty()) directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/keymap";
+    if (directory.isEmpty() || !QDir().mkpath(directory)) {
+        if (error) *error = tr("Could not create the keymap directory.");
         return false;
     }
-    QSaveFile saved(QDir(dir).filePath(QStringLiteral("gamepad-layout.json")));
-    if (!saved.open(QIODevice::WriteOnly) || saved.write(json) != json.size() || !saved.commit()) {
-        if (error) *error = tr("Could not save the layout: %1").arg(saved.errorString());
+    bool ok = false;
+    const QString defaultName = QFileInfo(m_activeKeymapFilePath).completeBaseName();
+    const QString name = QInputDialog::getText(this, tr("Save controller preset"), tr("Preset name:"),
+                                               QLineEdit::Normal, defaultName, &ok);
+    if (!ok) {
+        if (error) error->clear();
         return false;
     }
+    const QString fileName = sanitizeKeymapFileName(name);
+    if (fileName.isEmpty() || fileName.compare(QStringLiteral("profiles.json"), Qt::CaseInsensitive) == 0) {
+        if (error) *error = tr("Invalid preset name.");
+        return false;
+    }
+    const QString target = QDir(directory).filePath(fileName);
+    const QString defaultTarget = QDir(QString::fromLocal8Bit(qgetenv("QTSCRCPY_DEFAULT_KEYMAP_PATH"))).filePath(fileName);
+    const bool sameFile = !m_activeKeymapFilePath.isEmpty()
+        && QFileInfo(target).absoluteFilePath() == QFileInfo(m_activeKeymapFilePath).absoluteFilePath();
+    if (!sameFile && (QFileInfo::exists(target) || QFileInfo::exists(defaultTarget))
+        && QMessageBox::question(this, tr("Save controller preset"),
+                                 tr("%1 already exists. Replace it?").arg(fileName),
+                                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+        if (error) error->clear();
+        return false;
+    }
+    QSaveFile saved(target);
+    if (!saved.open(QIODevice::WriteOnly) || saved.write(preset) != preset.size() || !saved.commit()) {
+        if (error) *error = tr("Could not save the preset: %1").arg(saved.errorString());
+        return false;
+    }
+    releaseHeldInputs();
+    auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
+    if (device) {
+        if (device->isCurrentCustomKeymap()) device->setGameMap(false);
+        device->updateScript(QString::fromUtf8(preset));
+    }
+    setActiveKeymapJson(QString::fromUtf8(preset), target);
+    emit keymapSaved(fileName);
     return true;
 }
 
 void VideoForm::editGamepadLayout()
 {
     if (m_editing) return;
-    const QString userLayout = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
-        .filePath(QStringLiteral("gamepad-layout.json"));
-    const QString defaultLayout = QDir(QString::fromLocal8Bit(qgetenv("QTSCRCPY_DEFAULT_KEYMAP_PATH")))
-        .filePath(QStringLiteral("gamepad/xbox-default.json"));
-    QFile file(QFileInfo::exists(userLayout) ? userLayout : defaultLayout);
+    const QJsonObject active = QJsonDocument::fromJson(m_activeKeymapJson.toUtf8()).object();
+    QByteArray json;
+    if (active.value(QStringLiteral("virtualGamepad")).isObject()) {
+        json = QJsonDocument(active.value(QStringLiteral("virtualGamepad")).toObject()).toJson();
+    } else {
+        // Keep the previous standalone controller layout as an optional
+        // starting point; it is not deleted or silently applied to other maps.
+        const QString legacy = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
+            .filePath(QStringLiteral("gamepad-layout.json"));
+        const QString defaultLayout = QDir(QString::fromLocal8Bit(qgetenv("QTSCRCPY_DEFAULT_KEYMAP_PATH")))
+            .filePath(QStringLiteral("gamepad/xbox-default.json"));
+        QFile file(QFileInfo::exists(legacy) ? legacy : defaultLayout);
+        if (!file.open(QIODevice::ReadOnly)) {
+            QMessageBox::warning(this, tr("Controller layout"), tr("Could not open the layout."));
+            return;
+        }
+        json = file.readAll();
+        const QFileDevice::FileError readError = file.error();
+        file.close();
+        if (readError != QFileDevice::NoError) {
+            QMessageBox::warning(this, tr("Controller layout"), tr("Could not read the layout file."));
+            return;
+        }
+    }
     QString error;
     std::vector<gamepad::Binding> bindings;
-    if (!file.open(QIODevice::ReadOnly)) {
-        QMessageBox::warning(this, tr("Controller layout"), tr("Could not open the layout."));
-        return;
-    }
-    const QByteArray json = file.readAll();
-    const QFileDevice::FileError readError = file.error();
-    file.close();
-    if (readError != QFileDevice::NoError) {
-        QMessageBox::warning(this, tr("Controller layout"), tr("Could not read the layout file."));
-        return;
-    }
     if (!gamepad::parseLayout(json, &bindings, &error)) {
         QMessageBox::warning(this, tr("Controller layout"), error);
         return;
@@ -319,11 +344,10 @@ void VideoForm::editGamepadLayout()
         if (dialog.exec() != QDialog::Accepted) return;
         const QByteArray updated = dialog.json();
         if (gamepad::parseLayout(updated, &bindings, &error) && saveGamepadLayout(updated, &error)) break;
+        if (error.isEmpty()) continue;
         QMessageBox::warning(this, tr("Controller layout"), error);
         // Keep the edited bindings so the user can retry or cancel.
     }
-    releaseHeldInputs();
-    gamepad::applyLayout(&m_gamepadState, bindings);
     if (!m_gamepadOpen) startVirtualGamepad();
 }
 
@@ -1569,7 +1593,7 @@ void VideoForm::openKeymapEditor(const QString &filePath, const QString &jsonTex
     m_editFilePath = filePath;
     // El mapa que se edita es el mapa activo: el overlay de F1 lo
     // muestra después de guardar (v1.1.0).
-    setActiveKeymapJson(jsonText);
+    setActiveKeymapJson(jsonText, filePath);
     m_showKeymapOverlay = false;
     // KeyMap nuevo en cada apertura: loadKeyMap acumula nodos en vez de
     // limpiarlos, así que reutilizar el anterior duplicaría el mapa.
@@ -1751,6 +1775,14 @@ bool VideoForm::writeKeymapEditFile(const QString &path)
     }
 
     QString json = m_editKeyMap->saveKeyMap();
+    // The core serializer only knows touch fields; preserve the controller
+    // extension when editing or saving this preset under a new name.
+    const QJsonObject oldRoot = QJsonDocument::fromJson(m_activeKeymapJson.toUtf8()).object();
+    if (oldRoot.contains(QStringLiteral("virtualGamepad"))) {
+        QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+        root.insert(QStringLiteral("virtualGamepad"), oldRoot.value(QStringLiteral("virtualGamepad")));
+        json = QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Indented));
+    }
 
     // Validar antes de escribir: el JSON debe parsear y, al cargarlo en
     // un KeyMap temporal, debe dar los mismos nodos y la misma tecla de
@@ -1806,7 +1838,7 @@ bool VideoForm::writeKeymapEditFile(const QString &path)
         device->updateScript(json);
     }
     // El mapa guardado es el mapa activo (lo muestra el overlay de F1).
-    setActiveKeymapJson(json);
+    setActiveKeymapJson(json, path);
     return true;
 }
 
@@ -1975,9 +2007,19 @@ void VideoForm::updateEditOverlay()
     m_editOverlay->update();
 }
 
-void VideoForm::setActiveKeymapJson(const QString &json)
+void VideoForm::setActiveKeymapJson(const QString &json, const QString &filePath)
 {
+    resetVirtualGamepad();
+    m_gamepadState.clearBindings();
+    std::vector<gamepad::Binding> bindings;
+    QString error;
+    if (!json.trimmed().isEmpty() && gamepad::presetLayout(json.toUtf8(), &bindings, &error)) {
+        gamepad::applyLayout(&m_gamepadState, bindings);
+    } else if (!error.isEmpty()) {
+        qWarning() << "Invalid controller preset:" << error;
+    }
     m_activeKeymapJson = json;
+    m_activeKeymapFilePath = filePath;
     m_overlayKeyMap.reset(new KeyMap);
     if (!json.trimmed().isEmpty()) {
         m_overlayKeyMap->loadKeyMap(json);

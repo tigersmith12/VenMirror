@@ -1441,6 +1441,7 @@ void Dialog::onDeviceConnected(bool success, const QString &serial, const QStrin
     }
     auto videoForm = new VideoForm(ui->framelessCheck->isChecked(), Config::getInstance().getSkin(), ui->showToolbar->isChecked(), ui->decodeModeBox->currentIndex());
     videoForm->setSerial(serial);
+    connect(videoForm, &VideoForm::keymapSaved, this, &Dialog::onKeymapSaved, Qt::UniqueConnection);
 
     qsc::IDeviceManage::getInstance().getDevice(serial)->setUserData(static_cast<void*>(videoForm));
     qsc::IDeviceManage::getInstance().getDevice(serial)->registerDeviceObserver(videoForm);
@@ -1464,7 +1465,9 @@ void Dialog::onDeviceConnected(bool success, const QString &serial, const QStrin
     videoForm->updateShowSize(size);
     // VenMirror v1.1.0: el mapa con el que arranca el espejo es el mapa
     // activo (lo muestra el overlay de F1).
-    videoForm->setActiveKeymapJson(getGameScript(ui->gameBox->currentText()));
+    videoForm->setActiveKeymapJson(getGameScript(ui->gameBox->currentText()),
+                                       ui->gameBox->currentText().isEmpty() ? QString()
+                                           : QDir(getKeyMapPath()).filePath(ui->gameBox->currentText()));
 
     bool deviceVer = size.height() > size.width();
     QRect rc = Config::getInstance().getRect(serial);
@@ -1613,7 +1616,8 @@ void Dialog::on_applyScriptBtn_clicked()
     // VenMirror v1.1.0: la ventana de vídeo guarda el mapa activo para
     // mostrarlo con F1 mantenida.
     if (videoForm) {
-        videoForm->setActiveKeymapJson(json);
+        videoForm->setActiveKeymapJson(json, ui->gameBox->currentText().isEmpty() ? QString()
+                                           : QDir(getKeyMapPath()).filePath(ui->gameBox->currentText()));
     }
 }
 

@@ -53,7 +53,7 @@ public:
     // Mapa activo en modo normal de juego (el que aplica Dialog con el
     // botón Aplicar o el que acaba de guardar el editor). Lo usa el
     // overlay de F1 (v1.1.0) para mostrar qué hace cada tecla.
-    void setActiveKeymapJson(const QString &json);
+    void setActiveKeymapJson(const QString &json, const QString &filePath = QString());
     // VenMirror: suelta de forma sintética las teclas/botones que siguen
     // pulsados (releases por el mismo camino que los eventos reales) para
     // no dejar toques colgados en el teléfono. Lo llama el propio
@@ -96,7 +96,6 @@ private:
     bool routeGamepadInput(int input, bool pressed);
     Qt::MouseButtons gamepadForwardedButtons(Qt::MouseButtons buttons) const;
     void importGamepadLayout();
-    bool loadGamepadLayout(const QByteArray &json, QString *error);
     bool saveGamepadLayout(const QByteArray &json, QString *error);
 
 
@@ -290,6 +289,7 @@ private:
     // editor). m_overlayKeyMap se reconstruye en setActiveKeymapJson.
     bool m_showKeymapOverlay = false;
     QString m_activeKeymapJson;
+    QString m_activeKeymapFilePath;
     QScopedPointer<KeyMap> m_overlayKeyMap;
     // VenMirror v1.1.0: estado del diálogo de teclas del joystick.
     int m_steerDlgIndex = -1;
