@@ -1,6 +1,7 @@
 #ifndef VIDEOFORM_H
 #define VIDEOFORM_H
 
+#include <QElapsedTimer>
 #include <QPointer>
 #include <QScopedPointer>
 #include <QSet>
@@ -9,6 +10,7 @@
 
 #include "../QtScrcpyCore/include/QtScrcpyCore.h"
 #include "keymap.h"
+#include "../gamepad/gamepadlayout.h"
 
 namespace Ui
 {
@@ -86,6 +88,14 @@ private:
     void updateStyleSheet(bool vertical);
     QMargins getMargins(bool vertical);
     void initUI();
+    void startVirtualGamepad();
+    void stopVirtualGamepad();
+    void resetVirtualGamepad();
+    void sendVirtualGamepadReport(bool force = false);
+    bool routeGamepadInput(int input, bool pressed);
+    void importGamepadLayout();
+    bool loadGamepadLayout(const QByteArray &json, QString *error);
+
 
     void showToolForm(bool show = true);
     void moveCenter();
@@ -233,6 +243,15 @@ private:
     bool m_preventAutoResize = false;
     QTimer m_flexResizeTimer;
     QSize m_pendingDisplaySize;
+
+    gamepad::State m_gamepadState;
+    QSet<int> m_gamepadCaptured;
+    QTimer m_gamepadTimer;
+    QElapsedTimer m_gamepadClock;
+    QByteArray m_lastGamepadReport;
+    bool m_gamepadOpen = false;
+    bool m_gamepadClosing = false;
+    unsigned int m_gamepadGeneration = 0;
 
     //Whether to display the toolbar when connecting a device.
     bool show_toolbar = true;

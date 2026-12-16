@@ -5,6 +5,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileDialog>
+#include <QSaveFile>
+#include <QStandardPaths>
 #include <QFontMetrics>
 #include <QFormLayout>
 #include <QInputDialog>
@@ -36,6 +39,7 @@
 #include <Windows.h>
 #endif
 
+#include "adbprocess.h"
 #include "config.h"
 #include "iconhelper.h"
 #include "keymap.h"
@@ -59,6 +63,13 @@ VideoForm::VideoForm(bool framelessWindow, bool skin, bool showToolbar, int deco
         if (device && device->isFlexDisplay() && !m_pendingDisplaySize.isEmpty()) {
             device->resizeDisplay(m_pendingDisplaySize);
         }
+    });
+    m_gamepadTimer.setInterval(16);
+    connect(&m_gamepadTimer, &QTimer::timeout, this, [this]() {
+        if (!m_gamepadOpen) return;
+        const qint64 elapsed = m_gamepadClock.restart();
+        m_gamepadState.advance(static_cast<unsigned int>(qBound<qint64>(0, elapsed, 500)));
+        sendVirtualGamepadReport();
     });
     initUI();
     installShortcut();
@@ -91,7 +102,157 @@ VideoForm::VideoForm(bool framelessWindow, bool skin, bool showToolbar, int deco
 
 VideoForm::~VideoForm()
 {
+    stopVirtualGamepad();
     delete ui;
+}
+
+// UHID operations have no success acknowledgement. The preflight prevents
+// known failures, but device policies may still reject UHID_CREATE later.
+void VideoForm::startVirtualGamepad()
+{
+    if (m_gamepadClosing || m_gamepadOpen || m_serial.isEmpty()) return;
+    auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
+    if (!device || device->isCameraMode()) return;
+
+    const QString userLayout = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
+        .filePath(QStringLiteral("gamepad-layout.json"));
+    const QString defaultLayout = QDir(QString::fromLocal8Bit(qgetenv("QTSCRCPY_DEFAULT_KEYMAP_PATH")))
+        .filePath(QStringLiteral("gamepad/xbox-default.json"));
+    QFile file(QFileInfo::exists(userLayout) ? userLayout : defaultLayout);
+    QString error;
+    if (!file.open(QIODevice::ReadOnly) || !loadGamepadLayout(file.readAll(), &error)) {
+        qWarning() << "Virtual gamepad layout unavailable:" << file.fileName() << error;
+        return;
+    }
+
+    const unsigned int generation = ++m_gamepadGeneration;
+    const QString serial = m_serial;
+    QPointer<qsc::IDevice> originalDevice = device;
+    auto *probe = new qsc::AdbProcess(this);
+    connect(probe, &qsc::AdbProcess::adbProcessResult, this,
+            [this, probe, generation, serial, originalDevice](qsc::AdbProcess::ADB_EXEC_RESULT result) {
+        if (result == qsc::AdbProcess::AER_SUCCESS_START) return;
+        const QString output = probe->getStdOut().trimmed();
+        probe->deleteLater();
+        if (m_gamepadClosing || generation != m_gamepadGeneration || serial != m_serial
+            || !originalDevice || originalDevice != qsc::IDeviceManage::getInstance().getDevice(serial)) return;
+        bool ok = false;
+        const int sdk = output.section(QLatin1Char(':'), 1, 1).trimmed().toInt(&ok);
+        if (result != qsc::AdbProcess::AER_SUCCESS_EXEC || !output.startsWith(QLatin1String("READY:"))
+            || !ok || sdk < 23 || originalDevice->isCameraMode()) {
+            qWarning() << "Virtual gamepad unavailable: Android 6+ and shell access to /dev/uhid are required";
+            return;
+        }
+        const auto descriptor = gamepad::reportDescriptor();
+        originalDevice->uhidCreate(3, 0x045e, 0x028e, QStringLiteral("Microsoft X-Box 360 Pad"),
+                                   QByteArray(reinterpret_cast<const char *>(descriptor.data()),
+                                              static_cast<int>(descriptor.size())));
+        m_gamepadOpen = true;
+        m_lastGamepadReport.clear();
+        resetVirtualGamepad();
+        m_gamepadClock.start();
+        m_gamepadTimer.start();
+    });
+    // Execute as the same adb shell user used to launch scrcpy-server.
+    probe->execute(serial, QStringList() << QStringLiteral("shell")
+        << QStringLiteral("if [ -r /dev/uhid ] && [ -w /dev/uhid ]; then echo READY:$(getprop ro.build.version.sdk); else echo NO; fi"));
+}
+
+void VideoForm::stopVirtualGamepad()
+{
+    m_gamepadClosing = true;
+    ++m_gamepadGeneration;
+    m_gamepadTimer.stop();
+    if (m_gamepadOpen) {
+        resetVirtualGamepad();
+        auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
+        if (device && !device->isCameraMode()) device->uhidDestroy(3);
+    }
+    m_gamepadOpen = false;
+    m_gamepadCaptured.clear();
+    m_lastGamepadReport.clear();
+}
+
+void VideoForm::sendVirtualGamepadReport(bool force)
+{
+    if (!m_gamepadOpen) return;
+    auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
+    if (!device || device->isCameraMode()) return;
+    const auto bytes = m_gamepadState.report().bytes();
+    const QByteArray report(reinterpret_cast<const char *>(bytes.data()), static_cast<int>(bytes.size()));
+    if (force || report != m_lastGamepadReport) {
+        device->uhidInput(3, report);
+        m_lastGamepadReport = report;
+    }
+}
+
+void VideoForm::resetVirtualGamepad()
+{
+    m_gamepadState.reset();
+    sendVirtualGamepadReport();
+}
+
+bool VideoForm::routeGamepadInput(int input, bool pressed)
+{
+    if (!pressed) {
+        if (!m_gamepadCaptured.remove(input)) return false;
+        m_gamepadState.input(input, false);
+        m_gamepadState.advance(0);
+        sendVirtualGamepadReport();
+        return true;
+    }
+    auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
+    if (!m_gamepadOpen || m_editing || !device || device->isCameraMode()
+        || !device->isCurrentCustomKeymap()) {
+        m_gamepadCaptured.remove(input);
+        return false;
+    }
+    if (!m_gamepadState.input(input, true)) return false;
+    m_gamepadCaptured.insert(input);
+    m_gamepadState.advance(0);
+    sendVirtualGamepadReport();
+    return true;
+}
+
+bool VideoForm::loadGamepadLayout(const QByteArray &json, QString *error)
+{
+    std::vector<gamepad::Binding> bindings;
+    if (!gamepad::parseLayout(json, &bindings, error)) return false;
+    resetVirtualGamepad();
+    gamepad::applyLayout(&m_gamepadState, bindings);
+    return true;
+}
+
+void VideoForm::importGamepadLayout()
+{
+    if (m_editing) return;
+    const QString path = QFileDialog::getOpenFileName(this, tr("Import controller layout"), QString(), tr("JSON files (*.json)"));
+    if (path.isEmpty()) return;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        QMessageBox::warning(this, tr("Controller layout"), tr("Could not open the layout file."));
+        return;
+    }
+    const QByteArray json = file.readAll();
+    std::vector<gamepad::Binding> bindings;
+    QString error;
+    if (!gamepad::parseLayout(json, &bindings, &error)) {
+        QMessageBox::warning(this, tr("Controller layout"), error);
+        return;
+    }
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (dir.isEmpty() || !QDir().mkpath(dir)) {
+        QMessageBox::warning(this, tr("Controller layout"), tr("Could not create the settings directory."));
+        return;
+    }
+    QSaveFile saved(QDir(dir).filePath(QStringLiteral("gamepad-layout.json")));
+    if (!saved.open(QIODevice::WriteOnly) || saved.write(json) != json.size() || !saved.commit()) {
+        QMessageBox::warning(this, tr("Controller layout"), tr("Could not save the layout."));
+        return;
+    }
+    releaseHeldInputs();
+    gamepad::applyLayout(&m_gamepadState, bindings);
+    if (!m_gamepadOpen) startVirtualGamepad();
 }
 
 bool VideoForm::isMetalMode() const
@@ -263,6 +424,9 @@ void VideoForm::updateRender(int width, int height, uint8_t* dataY, uint8_t* dat
 void VideoForm::setSerial(const QString &serial)
 {
     m_serial = serial;
+    m_gamepadClosing = false;
+    // The device is registered immediately after setSerial returns.
+    QTimer::singleShot(0, this, [this]() { startVirtualGamepad(); });
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     m_flexDisplay = device && device->isFlexDisplay();
     if (m_flexDisplay) {
@@ -519,6 +683,11 @@ void VideoForm::installShortcut()
         }
         emit device->postCut();
     });
+
+    // Import an Xbox layout without replacing the touch keymap.
+    shortcut = new QShortcut(QKeySequence("Ctrl+Alt+L"), this);
+    shortcut->setAutoRepeat(false);
+    connect(shortcut, &QShortcut::activated, this, [this]() { importGamepadLayout(); });
 
     // clipboardPaste
     shortcut = new QShortcut(QKeySequence("Ctrl+v"), this);
@@ -779,6 +948,15 @@ void VideoForm::mousePressEvent(QMouseEvent *event)
     }
 
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
+    QWidget *padVideo = videoWidget();
+    const bool switchButton = !m_overlayKeyMap.isNull() && !m_overlayKeyMap->isSwitchOnKeyboard()
+        && m_overlayKeyMap->getSwitchKey() == static_cast<int>(event->button());
+    if (switchButton) releaseHeldInputs();
+    if (!m_editing && !switchButton && padVideo && padVideo->geometry().contains(event->pos())
+        && routeGamepadInput(gamepad::mouseInput(static_cast<int>(event->button())), true)) {
+        event->accept();
+        return;
+    }
     if (event->button() == Qt::MiddleButton) {
         if (device && !device->isCurrentCustomKeymap()) {
             device->postGoHome();
@@ -835,6 +1013,10 @@ void VideoForm::mouseReleaseEvent(QMouseEvent *event)
         return;
     }
 
+    if (!m_editing && routeGamepadInput(gamepad::mouseInput(static_cast<int>(event->button())), false)) {
+        event->accept();
+        return;
+    }
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (m_dragPosition.isNull()) {
         if (!device) {
@@ -937,6 +1119,13 @@ void VideoForm::mouseDoubleClickEvent(QMouseEvent *event)
 
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     QWidget *vw = videoWidget();
+    const bool switchButton = !m_overlayKeyMap.isNull() && !m_overlayKeyMap->isSwitchOnKeyboard()
+        && m_overlayKeyMap->getSwitchKey() == static_cast<int>(event->button());
+    if (!switchButton && vw && vw->geometry().contains(event->pos())
+        && routeGamepadInput(gamepad::mouseInput(static_cast<int>(event->button())), true)) {
+        event->accept();
+        return;
+    }
     if (event->button() == Qt::LeftButton && vw && !vw->geometry().contains(event->pos())) {
         if (!isMaximized()) {
             removeBlackRect();
@@ -1027,6 +1216,13 @@ void VideoForm::keyPressEvent(QKeyEvent *event)
         switchFullScreen();
     }
 
+    const bool switchKey = !m_overlayKeyMap.isNull() && m_overlayKeyMap->isSwitchOnKeyboard()
+        && m_overlayKeyMap->getSwitchKey() == event->key();
+    if (switchKey && !event->isAutoRepeat()) releaseHeldInputs();
+    if (!switchKey && routeGamepadInput(event->key(), true)) {
+        event->accept();
+        return;
+    }
     QWidget *vw = videoWidget();
     QSize widgetSize = vw ? vw->size() : m_frameSize;
     // VenMirror: si la tecla es la de cambio de modo del mapa activo y hay
@@ -1059,6 +1255,13 @@ void VideoForm::keyReleaseEvent(QKeyEvent *event)
         return;
     }
 
+    const bool switchKey = !m_overlayKeyMap.isNull() && m_overlayKeyMap->isSwitchOnKeyboard()
+        && m_overlayKeyMap->getSwitchKey() == event->key();
+    if (!switchKey && (!event->isAutoRepeat() ? routeGamepadInput(event->key(), false)
+                                             : routeGamepadInput(event->key(), true))) {
+        event->accept();
+        return;
+    }
     m_heldKeys.remove(event->key());
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (!device) {
@@ -1087,6 +1290,7 @@ void VideoForm::releaseHeldInputs()
     // así el converter del mapa (o el modo normal) hace su UP normal y no
     // queda un dedo "pulsado" en el teléfono (InputDispatcher lo conserva
     // hasta recibir el UP; reconectar VenMirror no lo limpia).
+    resetVirtualGamepad();
     if (m_heldKeys.isEmpty() && m_heldButtons == Qt::NoButton) {
         return;
     }
@@ -1194,6 +1398,7 @@ void VideoForm::resizeEvent(QResizeEvent *event)
 void VideoForm::closeEvent(QCloseEvent *event)
 {
     Q_UNUSED(event)
+    stopVirtualGamepad();
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (!device) {
         return;
