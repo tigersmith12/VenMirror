@@ -61,6 +61,7 @@ public:
     // Dialog antes de Aplicar / cerrar servidores.
     void releaseHeldInputs();
     void editGamepadLayout();
+    void editPresetTips();
     // ¿Está visible el overlay del mapa (tecla F1 mantenida)?
     bool isKeymapOverlayVisible() const { return m_showKeymapOverlay; }
     // ¿Está abierto el editor visual de keymap?

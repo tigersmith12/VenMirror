@@ -9,6 +9,8 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QFontMetrics>
+#include <QGridLayout>
+#include <QHeaderView>
 #include <QFormLayout>
 #include <QInputDialog>
 #include <QJsonDocument>
@@ -26,6 +28,9 @@
 #include <QShortcut>
 #include <QStyle>
 #include <QStyleOption>
+#include <QTabWidget>
+#include <QTableWidget>
+#include <QVBoxLayout>
 #include <QTextStream>
 #include <QTimer>
 #include <QWindow>
@@ -349,6 +354,163 @@ void VideoForm::editGamepadLayout()
         // Keep the edited bindings so the user can retry or cancel.
     }
     if (!m_gamepadOpen) startVirtualGamepad();
+}
+
+namespace {
+struct ControllerTipControl { const char *name; int row; int column; };
+const ControllerTipControl controllerTipControls[] = {
+    {"LT", 0, 0}, {"LB", 0, 1}, {"Back", 0, 3}, {"Guide", 0, 4}, {"Start", 0, 5}, {"RB", 0, 7}, {"RT", 0, 8},
+    {"LY-", 1, 1}, {"DpadUp", 1, 3}, {"Y", 1, 7},
+    {"LX-", 2, 0}, {"L3", 2, 1}, {"LX+", 2, 2}, {"DpadLeft", 2, 3}, {"DpadRight", 2, 5}, {"X", 2, 6}, {"B", 2, 8},
+    {"LY+", 3, 1}, {"DpadDown", 3, 3}, {"A", 3, 7},
+    {"RY-", 4, 7}, {"RX-", 5, 6}, {"R3", 5, 7}, {"RX+", 5, 8}, {"RY+", 6, 7}
+};
+
+QString tipBindingNames(const QJsonValue &value)
+{
+    QStringList names;
+    for (const QJsonValue &input : value.toArray()) {
+        if (input.isString()) names << input.toString();
+    }
+    return names.join(QStringLiteral(", "));
+}
+
+QTableWidgetItem *tipReadOnlyItem(const QString &text)
+{
+    auto *item = new QTableWidgetItem(text);
+    item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+    return item;
+}
+
+void configureTipTable(QTableWidget *table, const QStringList &headers)
+{
+    table->setColumnCount(headers.size());
+    table->setHorizontalHeaderLabels(headers);
+    table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+    table->verticalHeader()->hide();
+}
+}
+
+void VideoForm::editPresetTips()
+{
+    if (m_editing) return;
+    QJsonParseError parseError;
+    const QJsonDocument document = QJsonDocument::fromJson(m_activeKeymapJson.toUtf8(), &parseError);
+    if (m_activeKeymapFilePath.isEmpty() || parseError.error != QJsonParseError::NoError || !document.isObject()) {
+        QMessageBox::information(this, tr("Preset tips"), tr("Select and apply a keymap preset first."));
+        return;
+    }
+    QJsonObject root = document.object();
+    const QJsonArray nodes = root.value(QStringLiteral("keyMapNodes")).toArray();
+    const QJsonObject controller = root.value(QStringLiteral("virtualGamepad")).toObject();
+    const QJsonObject bindings = controller.value(QStringLiteral("bindings")).toObject();
+    const QJsonObject tips = controller.value(QStringLiteral("tips")).toObject();
+
+    releaseHeldInputs();
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Preset tips and comments"));
+    dialog.resize(850, 620);
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *hint = new QLabel(tr("Edit the descriptions shown while holding F1. These descriptions do not change bindings."), &dialog);
+    hint->setWordWrap(true);
+    layout->addWidget(hint);
+    auto *tabs = new QTabWidget(&dialog);
+    layout->addWidget(tabs);
+    auto *touchTable = new QTableWidget(tabs);
+    configureTipTable(touchTable, QStringList() << tr("Control") << tr("Key") << tr("Tip / comment"));
+    for (int i = 0; i < nodes.size(); ++i) {
+        if (!nodes.at(i).isObject()) continue;
+        const QJsonObject node = nodes.at(i).toObject();
+        const int row = touchTable->rowCount();
+        touchTable->insertRow(row);
+        auto *type = tipReadOnlyItem(node.value(QStringLiteral("type")).toString());
+        type->setData(Qt::UserRole, i);
+        touchTable->setItem(row, 0, type);
+        QString key = node.value(QStringLiteral("key")).toString();
+        if (key.isEmpty() && node.contains(QStringLiteral("upKey"))) {
+            key = QStringLiteral("%1 / %2 / %3 / %4")
+                .arg(node.value(QStringLiteral("upKey")).toString(), node.value(QStringLiteral("leftKey")).toString(),
+                     node.value(QStringLiteral("downKey")).toString(), node.value(QStringLiteral("rightKey")).toString());
+        }
+        touchTable->setItem(row, 1, tipReadOnlyItem(key));
+        touchTable->setItem(row, 2, new QTableWidgetItem(node.value(QStringLiteral("comment")).toString()));
+    }
+    tabs->addTab(touchTable, tr("Touch controls"));
+
+    QTableWidget *padTable = nullptr;
+    if (!controller.isEmpty()) {
+        auto *padPage = new QWidget(tabs);
+        auto *padLayout = new QVBoxLayout(padPage);
+        auto *diagram = new QGridLayout;
+        for (const ControllerTipControl &control : controllerTipControls) {
+            const QString name = QString::fromLatin1(control.name);
+            const QString bound = tipBindingNames(bindings.value(name));
+            auto *label = new QLabel(name + QStringLiteral("\n") + (bound.isEmpty() ? tr("Unbound") : bound), padPage);
+            label->setAlignment(Qt::AlignCenter);
+            label->setFrameStyle(QFrame::StyledPanel | QFrame::Raised);
+            diagram->addWidget(label, control.row, control.column);
+        }
+        padLayout->addLayout(diagram);
+        padTable = new QTableWidget(padPage);
+        configureTipTable(padTable, QStringList() << tr("Button") << tr("Bound input") << tr("Tip / comment"));
+        for (const ControllerTipControl &control : controllerTipControls) {
+            const QString name = QString::fromLatin1(control.name);
+            const int row = padTable->rowCount();
+            padTable->insertRow(row);
+            padTable->setItem(row, 0, tipReadOnlyItem(name));
+            padTable->setItem(row, 1, tipReadOnlyItem(tipBindingNames(bindings.value(name))));
+            padTable->setItem(row, 2, new QTableWidgetItem(tips.value(name).toString()));
+        }
+        padLayout->addWidget(padTable);
+        tabs->addTab(padPage, tr("Controller"));
+    }
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, &dialog);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(buttons);
+
+    for (;;) {
+        if (dialog.exec() != QDialog::Accepted) return;
+        QJsonArray updatedNodes = nodes;
+        for (int row = 0; row < touchTable->rowCount(); ++row) {
+            const int index = touchTable->item(row, 0)->data(Qt::UserRole).toInt();
+            QJsonObject node = updatedNodes.at(index).toObject();
+            const QString comment = touchTable->item(row, 2)->text();
+            if (comment.isEmpty()) node.remove(QStringLiteral("comment"));
+            else node.insert(QStringLiteral("comment"), comment);
+            updatedNodes.replace(index, node);
+        }
+        if (root.contains(QStringLiteral("keyMapNodes"))) root.insert(QStringLiteral("keyMapNodes"), updatedNodes);
+        if (padTable) {
+            QJsonObject updatedTips = tips;
+            for (int row = 0; row < padTable->rowCount(); ++row) {
+                const QString name = padTable->item(row, 0)->text();
+                const QString text = padTable->item(row, 2)->text();
+                if (text.isEmpty()) updatedTips.remove(name);
+                else updatedTips.insert(name, text);
+            }
+            QJsonObject updatedController = controller;
+            if (updatedTips.isEmpty()) updatedController.remove(QStringLiteral("tips"));
+            else updatedController.insert(QStringLiteral("tips"), updatedTips);
+            root.insert(QStringLiteral("virtualGamepad"), updatedController);
+        }
+        const QByteArray updated = QJsonDocument(root).toJson(QJsonDocument::Indented);
+        const QFileInfo target(m_activeKeymapFilePath);
+        if (!QDir().mkpath(target.absolutePath())) {
+            QMessageBox::warning(this, tr("Preset tips"), tr("Could not create the keymap directory."));
+            continue;
+        }
+        QSaveFile file(m_activeKeymapFilePath);
+        if (!file.open(QIODevice::WriteOnly) || file.write(updated) != updated.size() || !file.commit()) {
+            QMessageBox::warning(this, tr("Preset tips"), tr("Could not save the preset: %1").arg(file.errorString()));
+            continue;
+        }
+        releaseHeldInputs();
+        setActiveKeymapJson(QString::fromUtf8(updated), m_activeKeymapFilePath);
+        break;
+    }
 }
 
 bool VideoForm::isMetalMode() const
@@ -779,6 +941,10 @@ void VideoForm::installShortcut()
         }
         emit device->postCut();
     });
+
+    shortcut = new QShortcut(QKeySequence("Ctrl+Alt+T"), this);
+    shortcut->setAutoRepeat(false);
+    connect(shortcut, &QShortcut::activated, this, [this]() { editPresetTips(); });
 
     shortcut = new QShortcut(QKeySequence("Ctrl+Alt+G"), this);
     shortcut->setAutoRepeat(false);
@@ -2122,6 +2288,11 @@ void VideoForm::paintKeymapOverlay(QPainter *painter)
     p.fillRect(videoRect, QColor(0, 0, 0, 60));
 
     const QVector<KeyMap::KeyMapNode> &nodes = m_overlayKeyMap->keyMapNodes();
+    const QJsonObject root = QJsonDocument::fromJson(m_activeKeymapJson.toUtf8()).object();
+    const QJsonObject controller = root.value(QStringLiteral("virtualGamepad")).toObject();
+    const QJsonObject padBindings = controller.value(QStringLiteral("bindings")).toObject();
+    const QJsonObject padTips = controller.value(QStringLiteral("tips")).toObject();
+    const bool showController = controller.value(QStringLiteral("bindings")).isObject();
     // Etiquetas de tecla sobre cada control, en su posición.
     for (int i = 0; i < nodes.size(); ++i) {
         editDrawNode(&p, nodes.at(i), i, videoRect);
@@ -2135,8 +2306,8 @@ void VideoForm::paintKeymapOverlay(QPainter *painter)
     lineFont.setPointSize(10);
     QStringList lines;
     if (nodes.isEmpty()) {
-        lines << QString("Sin mapa activo")
-              << QString("Aplica un mapa con el botón Aplicar.");
+        lines << (showController ? tr("Active preset — release F1 to hide") : tr("No active touch map"));
+        if (!showController) lines << tr("Apply a map to see its tips.");
     } else {
         KeyMap::ActionType switchType = m_overlayKeyMap->isSwitchOnKeyboard() ? KeyMap::AT_KEY : KeyMap::AT_MOUSE;
         lines << QString("Mapa activo — suelta F1 para ocultar · Cambio: %1")
@@ -2149,6 +2320,17 @@ void VideoForm::paintKeymapOverlay(QPainter *painter)
             }
         }
     }
+    if (showController && videoRect.width() < 650) {
+        lines << tr("Controller:");
+        for (const ControllerTipControl &control : controllerTipControls) {
+            const QString name = QString::fromLatin1(control.name);
+            const QString bound = tipBindingNames(padBindings.value(name));
+            const QString tip = padTips.value(name).toString();
+            if (!bound.isEmpty() || !tip.isEmpty()) {
+                lines << QStringLiteral("%1 [%2] %3").arg(name, bound, tip);
+            }
+        }
+    }
     QFontMetrics fm(lineFont);
     int lineHeight = fm.height() + 2;
     int maxWidth = 0;
@@ -2157,7 +2339,9 @@ void VideoForm::paintKeymapOverlay(QPainter *painter)
     }
     // No tapar todo el vídeo: como mucho 30 líneas y el ancho del vídeo.
     int shownLines = qMin(lines.size(), 30);
-    int panelWidth = qMin(maxWidth + 20, qMax(0, videoRect.width() - 16));
+    const bool separatePadPanel = showController && videoRect.width() >= 650;
+    const int availableWidth = separatePadPanel ? videoRect.width() / 2 - 12 : videoRect.width() - 16;
+    int panelWidth = qMin(maxWidth + 20, qMax(0, availableWidth));
     int panelHeight = lineHeight * shownLines + 14;
     int panelX = videoRect.x() + 8;
     int panelY = videoRect.y() + 8;
@@ -2186,6 +2370,37 @@ void VideoForm::paintKeymapOverlay(QPainter *painter)
         p.setPen(QColor(255, 255, 255, 180));
         p.drawText(QRect(panelX + 10, y, panelWidth - 20, lineHeight), Qt::AlignLeft | Qt::AlignVCenter,
                    QString("… y %1 más").arg(lines.size() - shownLines));
+    }
+    if (separatePadPanel) {
+        const int padX = videoRect.x() + videoRect.width() / 2 + 4;
+        const int padWidth = qMax(0, videoRect.right() - padX - 7);
+        const int count = static_cast<int>(sizeof(controllerTipControls) / sizeof(controllerTipControls[0]));
+        const int rows = (count + 1) / 2;
+        const int maxRows = qMax(0, (videoRect.height() - 32) / lineHeight - 1);
+        const int visibleRows = qMin(rows, maxRows);
+        const QRect padRect(padX, videoRect.y() + 8, padWidth, (visibleRows + 1) * lineHeight + 14);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(10, 10, 16, 215));
+        p.drawRoundedRect(padRect, 8, 8);
+        p.setFont(titleFont);
+        p.setPen(QColor(255, 193, 7));
+        p.drawText(QRect(padX + 10, padRect.y() + 7, padWidth - 20, lineHeight), Qt::AlignVCenter, tr("Controller"));
+        p.setFont(lineFont);
+        p.setPen(Qt::white);
+        const int columnWidth = (padWidth - 20) / 2;
+        for (int row = 0; row < visibleRows; ++row) {
+            for (int column = 0; column < 2; ++column) {
+                const int index = row * 2 + column;
+                if (index >= count) continue;
+                const QString name = QString::fromLatin1(controllerTipControls[index].name);
+                const QString bound = tipBindingNames(padBindings.value(name));
+                const QString tip = padTips.value(name).toString();
+                const QString text = QStringLiteral("%1 [%2] %3").arg(name, bound, tip);
+                const QRect line(padX + 10 + column * columnWidth, padRect.y() + 7 + (row + 1) * lineHeight,
+                                 columnWidth - 4, lineHeight);
+                p.drawText(line, Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(text, Qt::ElideRight, line.width()));
+            }
+        }
     }
 }
 

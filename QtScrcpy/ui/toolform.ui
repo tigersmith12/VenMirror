@@ -31,6 +31,12 @@
     </widget>
    </item>
    <item>
+    <widget class="QPushButton" name="presetTipsBtn">
+     <property name="toolTip"><string>edit preset tips (Ctrl+Alt+T)</string></property>
+     <property name="text"><string/></property>
+    </widget>
+   </item>
+   <item>
     <widget class="QPushButton" name="gamepadBtn">
      <property name="toolTip">
       <string>controller mapping (Ctrl+Alt+G)</string>

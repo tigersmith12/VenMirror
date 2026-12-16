@@ -17,6 +17,9 @@ ToolForm::ToolForm(QWidget *adsorbWidget, AdsorbPositions adsorbPos) : MagneticW
 
     updateGroupControl();
     QPointer<VideoForm> video = qobject_cast<VideoForm *>(adsorbWidget);
+    connect(ui->presetTipsBtn, &QPushButton::clicked, this, [video]() {
+        if (video) video->editPresetTips();
+    });
     connect(ui->gamepadBtn, &QPushButton::clicked, this, [video]() {
         if (video) video->editGamepadLayout();
     });
@@ -45,6 +48,7 @@ void ToolForm::updateCameraMode()
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     const bool camera = device && device->isCameraMode();
 
+    ui->presetTipsBtn->setVisible(!camera);
     ui->gamepadBtn->setVisible(!camera);
     ui->groupControlBtn->setVisible(!camera);
     ui->expandNotifyBtn->setVisible(!camera);
@@ -68,6 +72,7 @@ void ToolForm::updateCameraMode()
 
 void ToolForm::initStyle()
 {
+    IconHelper::Instance()->SetIcon(ui->presetTipsBtn, QChar(0xf0eb), 15);
     IconHelper::Instance()->SetIcon(ui->gamepadBtn, QChar(0xf11b), 15);
     IconHelper::Instance()->SetIcon(ui->fullScreenBtn, QChar(0xf0b2), 15);
     IconHelper::Instance()->SetIcon(ui->menuBtn, QChar(0xf096), 15);

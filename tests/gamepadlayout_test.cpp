@@ -36,5 +36,10 @@ int main()
     assert(gamepad::presetLayout(preset, &bindings, &error) && bindings.size() == 1);
     assert(gamepad::presetLayout(touch, &bindings, &error) && bindings.empty());
     assert(!gamepad::presetLayout(R"({"virtualGamepad":3})", &bindings, &error));
+    const QByteArray layoutWithTips = R"({"version":1,"bindings":{"A":["Key_J"]},"tips":{"A":"Dodge"}})";
+    assert(gamepad::withPresetLayout(touch, layoutWithTips, &preset, &error));
+    const QJsonObject savedController = QJsonDocument::fromJson(preset).object().value("virtualGamepad").toObject();
+    assert(savedController.value("tips").toObject().value("A").toString() == "Dodge");
+    assert(gamepad::presetLayout(preset, &bindings, &error) && bindings.size() == 1);
     assert(!gamepad::withPresetLayout(touch, "{}", &preset, &error));
 }
