@@ -115,7 +115,7 @@ jobs:
       - name: Test virtual gamepad encoding and layouts
         shell: bash
         run: |
-          QT_ROOT="${{ env.qt-install-path }}/${{ matrix.qt-arch-install }}"
+          QT_ROOT="$QT_ROOT_DIR"
           run_test_command() {
             local output
             if ! output="$("$@" 2>&1)"; then
