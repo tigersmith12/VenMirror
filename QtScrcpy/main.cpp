@@ -214,6 +214,14 @@ void installTranslator()
         language = QLocale::Japanese;
     } else if (Config::getInstance().getLanguage() == "ko_KR") {
         language = QLocale::Korean;
+    } else if (Config::getInstance().getLanguage() == "es_ES") {
+        language = QLocale::Spanish;
+    } else if (Config::getInstance().getLanguage() == "fr_FR") {
+        language = QLocale::French;
+    } else if (Config::getInstance().getLanguage() == "de_DE") {
+        language = QLocale::German;
+    } else if (Config::getInstance().getLanguage() == "pt_BR") {
+        language = QLocale::Portuguese;
     }
 
     QString languagePath = ":/i18n/";
@@ -226,6 +234,18 @@ void installTranslator()
         break;
     case QLocale::Korean:
         languagePath += "ko_KR.qm";
+        break;
+    case QLocale::Spanish:
+        languagePath += "es_ES.qm";
+        break;
+    case QLocale::French:
+        languagePath += "fr_FR.qm";
+        break;
+    case QLocale::German:
+        languagePath += "de_DE.qm";
+        break;
+    case QLocale::Portuguese:
+        languagePath += "pt_BR.qm";
         break;
     case QLocale::English:
     default:

@@ -771,7 +771,7 @@
                </sizepolicy>
               </property>
               <property name="text">
-               <string>Editar mapa</string>
+               <string>Edit map</string>
               </property>
               <property name="enabled">
                <bool>false</bool>
@@ -811,7 +811,7 @@
                </sizepolicy>
               </property>
               <property name="text">
-               <string>Perfil:</string>
+               <string>Profile:</string>
               </property>
               <property name="buddy">
                <cstring>profileBox</cstring>
@@ -837,7 +837,7 @@
                </sizepolicy>
               </property>
               <property name="text">
-               <string>Guardar perfil</string>
+               <string>Save profile</string>
               </property>
               <property name="autoDefault">
                <bool>false</bool>
@@ -853,7 +853,7 @@
                </sizepolicy>
               </property>
               <property name="text">
-               <string>Importar</string>
+               <string>Import</string>
               </property>
               <property name="autoDefault">
                <bool>false</bool>
@@ -869,7 +869,7 @@
                </sizepolicy>
               </property>
               <property name="text">
-               <string>Exportar</string>
+               <string>Export</string>
               </property>
               <property name="autoDefault">
                <bool>false</bool>
