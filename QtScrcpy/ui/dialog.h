@@ -124,6 +124,11 @@ private:
     void refreshProfiles();
     bool saveProfiles();
     void updateEditScriptBtnState();
+    // VenMirror: suelta las entradas pulsadas y restaura cursor/recorte de
+    // cada espejo conectado. Se llama antes de aplicar un mapa y antes de
+    // cerrar servidores o salir, para no dejar toques colgados en el
+    // teléfono ni el puntero oculto/atrapado.
+    void releaseVideoFormsInput();
     void slotActivated(QSystemTrayIcon::ActivationReason reason);
     int findDeviceFromeSerialBox(bool wifi);
     quint32 getBitRate();

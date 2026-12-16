@@ -284,6 +284,7 @@ Dialog::~Dialog()
 {
     qDebug() << "~Dialog()";
     updateBootConfig(false);
+    releaseVideoFormsInput();
     qsc::IDeviceManage::getInstance().disconnectAllDevice();
     delete ui;
 }
@@ -1301,6 +1302,7 @@ void Dialog::refreshApps()
 
 void Dialog::on_stopServerBtn_clicked()
 {
+    releaseVideoFormsInput();
     if (qsc::IDeviceManage::getInstance().disconnectDevice(ui->serialBox->currentText().trimmed())) {
         outLog("stop server");
     }
@@ -1552,6 +1554,7 @@ void Dialog::on_clearOut_clicked()
 
 void Dialog::on_stopAllServerBtn_clicked()
 {
+    releaseVideoFormsInput();
     qsc::IDeviceManage::getInstance().disconnectAllDevice();
 }
 
@@ -1593,11 +1596,22 @@ void Dialog::on_applyScriptBtn_clicked()
         return;
     }
 
+    // VenMirror: el converter viejo se destruye al aplicar el mapa;
+    // primero se sueltan las entradas pulsadas y se restaura el
+    // cursor/recorte del modo mapa (quedaría el puntero oculto y
+    // atrapado en el vídeo, y toques colgados en el teléfono).
+    auto *videoForm = static_cast<VideoForm *>(device->getUserData());
+    if (videoForm) {
+        videoForm->releaseHeldInputs();
+    }
+    if (device->isCurrentCustomKeymap()) {
+        device->setGameMap(false);
+    }
+
     const QString json = getGameScript(ui->gameBox->currentText());
     device->updateScript(json);
     // VenMirror v1.1.0: la ventana de vídeo guarda el mapa activo para
     // mostrarlo con F1 mantenida.
-    auto *videoForm = static_cast<VideoForm *>(device->getUserData());
     if (videoForm) {
         videoForm->setActiveKeymapJson(json);
     }
@@ -1626,6 +1640,27 @@ void Dialog::updateEditScriptBtnState()
         }
     }
     ui->editScriptBtn->setEnabled(enabled);
+}
+
+void Dialog::releaseVideoFormsInput()
+{
+    // VenMirror: recorre los espejos conectados (la lista de dispositivos
+    // del combo es la que mantiene updateDevice) y, para cada ventana de
+    // vídeo, suelta las entradas pulsadas y restaura el cursor/recorte.
+    for (int i = 0; i < ui->serialBox->count(); ++i) {
+        const QString serial = ui->serialBox->itemText(i).trimmed();
+        auto device = qsc::IDeviceManage::getInstance().getDevice(serial);
+        if (!device) {
+            continue;
+        }
+        auto *videoForm = static_cast<VideoForm *>(device->getUserData());
+        if (videoForm) {
+            videoForm->releaseHeldInputs();
+        }
+        if (device->isCurrentCustomKeymap()) {
+            device->setGameMap(false);
+        }
+    }
 }
 
 void Dialog::on_gameBox_currentIndexChanged(const QString &arg1)

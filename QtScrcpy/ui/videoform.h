@@ -3,6 +3,7 @@
 
 #include <QPointer>
 #include <QScopedPointer>
+#include <QSet>
 #include <QTimer>
 #include <QWidget>
 
@@ -51,6 +52,12 @@ public:
     // botón Aplicar o el que acaba de guardar el editor). Lo usa el
     // overlay de F1 (v1.1.0) para mostrar qué hace cada tecla.
     void setActiveKeymapJson(const QString &json);
+    // VenMirror: suelta de forma sintética las teclas/botones que siguen
+    // pulsados (releases por el mismo camino que los eventos reales) para
+    // no dejar toques colgados en el teléfono. Lo llama el propio
+    // VideoForm (perder foco, abrir editor, cerrar, cambiar de mapa) y
+    // Dialog antes de Aplicar / cerrar servidores.
+    void releaseHeldInputs();
     // ¿Está visible el overlay del mapa (tecla F1 mantenida)?
     bool isKeymapOverlayVisible() const { return m_showKeymapOverlay; }
     // ¿Está abierto el editor visual de keymap?
@@ -100,6 +107,10 @@ protected:
     void keyReleaseEvent(QKeyEvent *event) override;
     // Captura de teclas del diálogo de teclas del joystick (v1.1.0).
     bool eventFilter(QObject *watched, QEvent *event) override;
+    // VenMirror: al perder el foco (Alt-Tab, otra ventana) se sueltan las
+    // teclas/botones que quedaron pulsados para no dejar toques colgados
+    // en el teléfono (pointer DOWN sin UP).
+    bool event(QEvent *event) override;
 
     void paintEvent(QPaintEvent *) override;
     void showEvent(QShowEvent *event) override;
@@ -267,6 +278,13 @@ private:
     // Atajo Ctrl+S (cambiar app): se desactiva en edición para que no
     // dispare al mismo tiempo que Ctrl+S = guardar mapa.
     QPointer<QShortcut> m_shortcutAppSwitch;
+    // VenMirror: entradas reenviadas al dispositivo que aún no se han
+    // soltado (claves de teclado Qt y botones del ratón) y la última
+    // posición del ratón en coordenadas locales del widget de vídeo
+    // (se usa para construir el release sintético).
+    QSet<int> m_heldKeys;
+    Qt::MouseButtons m_heldButtons = Qt::NoButton;
+    QPointF m_heldMousePos;
 };
 
 // Overlay transparente sobre el vídeo que dibuja el editor de keymap.

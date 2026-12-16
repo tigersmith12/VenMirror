@@ -809,6 +809,10 @@ void VideoForm::mousePressEvent(QMouseEvent *event)
         QPointF mappedPos = vw->mapFrom(this, localPos.toPoint());
         QMouseEvent newEvent(event->type(), mappedPos, globalPos, event->button(), event->buttons(), event->modifiers());
         emit device->mouseEvent(&newEvent, m_frameSize, vw->size());
+        // VenMirror: recordar botón pulsado y posición para poder soltarlo
+        // si el release real no llega (perder foco, cambiar de mapa...).
+        m_heldButtons.setFlag(event->button(), true);
+        m_heldMousePos = mappedPos;
 
         // debug keymap pos
         if (event->button() == Qt::LeftButton) {
@@ -864,6 +868,7 @@ void VideoForm::mouseReleaseEvent(QMouseEvent *event)
         }
         QMouseEvent newEvent(event->type(), local, globalPos, event->button(), event->buttons(), event->modifiers());
         emit device->mouseEvent(&newEvent, m_frameSize, vw->size());
+        m_heldButtons.setFlag(event->button(), false);
     } else {
         m_dragPosition = QPoint(0, 0);
     }
@@ -891,6 +896,7 @@ void VideoForm::mouseMoveEvent(QMouseEvent *event)
         QPointF mappedPos = vw->mapFrom(this, localPos.toPoint());
         QMouseEvent newEvent(event->type(), mappedPos, globalPos, event->button(), event->buttons(), event->modifiers());
         emit device->mouseEvent(&newEvent, m_frameSize, vw->size());
+        m_heldMousePos = mappedPos;
     } else if (!m_dragPosition.isNull()) {
         if (event->buttons() & Qt::LeftButton) {
             move(globalPos.toPoint() - m_dragPosition);
@@ -955,6 +961,10 @@ void VideoForm::mouseDoubleClickEvent(QMouseEvent *event)
         QPointF mappedPos = vw->mapFrom(this, localPos.toPoint());
         QMouseEvent newEvent(event->type(), mappedPos, globalPos, event->button(), event->buttons(), event->modifiers());
         emit device->mouseEvent(&newEvent, m_frameSize, vw->size());
+        // VenMirror: el doble clic también cuenta como pulsación (el
+        // converter lo trata como DOWN) y su botón se suelta en el release.
+        m_heldButtons.setFlag(event->button(), true);
+        m_heldMousePos = mappedPos;
     }
 }
 
@@ -1019,7 +1029,19 @@ void VideoForm::keyPressEvent(QKeyEvent *event)
 
     QWidget *vw = videoWidget();
     QSize widgetSize = vw ? vw->size() : m_frameSize;
+    // VenMirror: si la tecla es la de cambio de modo del mapa activo y hay
+    // algo pulsado, se suelta antes para que el cambio de modo no deje un
+    // toque colgado (el converter lo cambia de modo a mitad de pulsación).
+    if (!event->isAutoRepeat() && !m_overlayKeyMap.isNull()
+        && m_overlayKeyMap->isSwitchOnKeyboard()
+        && m_overlayKeyMap->getSwitchKey() == event->key()
+        && (!m_heldKeys.isEmpty() || m_heldButtons != Qt::NoButton)) {
+        releaseHeldInputs();
+    }
     emit device->keyEvent(event, m_frameSize, widgetSize);
+    if (!event->isAutoRepeat()) {
+        m_heldKeys.insert(event->key());
+    }
 }
 
 void VideoForm::keyReleaseEvent(QKeyEvent *event)
@@ -1037,6 +1059,7 @@ void VideoForm::keyReleaseEvent(QKeyEvent *event)
         return;
     }
 
+    m_heldKeys.remove(event->key());
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (!device) {
         return;
@@ -1044,6 +1067,52 @@ void VideoForm::keyReleaseEvent(QKeyEvent *event)
     QWidget *vw = videoWidget();
     QSize widgetSize = vw ? vw->size() : m_frameSize;
     emit device->keyEvent(event, m_frameSize, widgetSize);
+}
+
+bool VideoForm::event(QEvent *event)
+{
+    // VenMirror: al perder el foco (Alt-Tab, clic en otra ventana) el
+    // release real nunca llega: se sueltan las entradas que quedaron
+    // pulsadas para no dejar toques colgados en el teléfono.
+    if (event->type() == QEvent::WindowDeactivate) {
+        releaseHeldInputs();
+    }
+    return QWidget::event(event);
+}
+
+void VideoForm::releaseHeldInputs()
+{
+    // VenMirror: suelta sintética de lo que quedó pulsado. Se reenvía por
+    // el mismo camino que los eventos reales (device->keyEvent/mouseEvent),
+    // así el converter del mapa (o el modo normal) hace su UP normal y no
+    // queda un dedo "pulsado" en el teléfono (InputDispatcher lo conserva
+    // hasta recibir el UP; reconectar VenMirror no lo limpia).
+    if (m_heldKeys.isEmpty() && m_heldButtons == Qt::NoButton) {
+        return;
+    }
+    auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
+    if (device) {
+        QWidget *vw = videoWidget();
+        QSize widgetSize = vw ? vw->size() : m_frameSize;
+        const QSet<int> keys = m_heldKeys;
+        for (int key : keys) {
+            QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier);
+            emit device->keyEvent(&release, m_frameSize, widgetSize);
+        }
+        const Qt::MouseButtons buttons = m_heldButtons;
+        const Qt::MouseButton buttonList[] = { Qt::LeftButton, Qt::RightButton, Qt::MiddleButton,
+                                               Qt::XButton1, Qt::XButton2 };
+        for (Qt::MouseButton button : buttonList) {
+            if (!(buttons & button)) {
+                continue;
+            }
+            QMouseEvent release(QEvent::MouseButtonRelease, m_heldMousePos, m_heldMousePos,
+                                button, Qt::NoButton, Qt::NoModifier);
+            emit device->mouseEvent(&release, m_frameSize, widgetSize);
+        }
+    }
+    m_heldKeys.clear();
+    m_heldButtons = Qt::NoButton;
 }
 
 void VideoForm::paintEvent(QPaintEvent *paint)
@@ -1128,6 +1197,12 @@ void VideoForm::closeEvent(QCloseEvent *event)
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (!device) {
         return;
+    }
+    // VenMirror: soltar lo pulsado y restaurar cursor/recorte antes de
+    // cortar el servidor (desconectar no envía ningún UP).
+    releaseHeldInputs();
+    if (device->isCurrentCustomKeymap()) {
+        device->setGameMap(false);
     }
     Config::getInstance().setRect(device->getSerial(), geometry());
     device->disconnectDevice();
@@ -1249,6 +1324,10 @@ void VideoForm::openKeymapEditor(const QString &filePath, const QString &jsonTex
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     m_editHadDevice = !device.isNull();
     m_editWasCustom = device ? device->isCurrentCustomKeymap() : false;
+    // VenMirror: soltar lo pulsado antes de cambiar de modo: el editor
+    // ignora los releases reales, así que sin esto quedaría un toque
+    // colgado en el teléfono.
+    releaseHeldInputs();
     if (device) {
         // Modo normal para que los clics no disparen acciones del juego.
         device->setGameMap(false);
@@ -1435,6 +1514,14 @@ bool VideoForm::writeKeymapEditFile(const QString &path)
     // botón Aplicar. Sin dispositivo solo se guarda el archivo.
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (device) {
+        // VenMirror: el converter viejo se destruye al aplicar el mapa;
+        // primero se sueltan las entradas pulsadas y se restaura el
+        // cursor/recorte del modo mapa (el destructor del converter no lo
+        // hace, y quedaría el puntero oculto y atrapado en el vídeo).
+        releaseHeldInputs();
+        if (device->isCurrentCustomKeymap()) {
+            device->setGameMap(false);
+        }
         device->updateScript(json);
     }
     // El mapa guardado es el mapa activo (lo muestra el overlay de F1).
