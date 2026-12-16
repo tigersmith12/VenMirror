@@ -6,12 +6,16 @@ on:
   push:
     paths:
       - 'QtScrcpy/**'
+      - 'tests/**'
+      - 'keymap/gamepad/**'
       - '!QtScrcpy/res/**'
       - '.github/workflows/ubuntu.yml'
       - 'ci/linux/**'
   pull_request:
     paths:
       - 'QtScrcpy/**'
+      - 'tests/**'
+      - 'keymap/gamepad/**'
       - '!QtScrcpy/res/**'
       - '.github/workflows/ubuntu.yml'
       - 'ci/linux/**'
@@ -108,6 +112,18 @@ jobs:
           version: ${{ matrix.qt-ver }}
           cache: ${{ steps.cache-qt.outputs.cache-hit }}
           setup-python: false
+      - name: Test virtual gamepad encoding and layouts
+        shell: bash
+        run: |
+          QT_ROOT="${{ env.qt-install-path }}/${{ matrix.qt-arch-install }}"
+          g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/gamepadreport_test.cpp -o /tmp/gamepadreport_test
+          /tmp/gamepadreport_test
+          g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/gamepadstate_test.cpp -o /tmp/gamepadstate_test
+          /tmp/gamepadstate_test
+          g++ -std=c++11 -fPIC -Wall -Wextra -pedantic -Werror tests/gamepadlayout_test.cpp \
+            -I"$QT_ROOT/include" -I"$QT_ROOT/include/QtCore" -L"$QT_ROOT/lib" \
+            -Wl,-rpath,"$QT_ROOT/lib" -lQt5Core -o /tmp/gamepadlayout_test
+          /tmp/gamepadlayout_test
       - name: Build Release
         shell: bash
         env:
