@@ -60,6 +60,7 @@ public:
     // VideoForm (perder foco, abrir editor, cerrar, cambiar de mapa) y
     // Dialog antes de Aplicar / cerrar servidores.
     void releaseHeldInputs();
+    void editGamepadLayout();
     // ¿Está visible el overlay del mapa (tecla F1 mantenida)?
     bool isKeymapOverlayVisible() const { return m_showKeymapOverlay; }
     // ¿Está abierto el editor visual de keymap?
@@ -96,6 +97,7 @@ private:
     Qt::MouseButtons gamepadForwardedButtons(Qt::MouseButtons buttons) const;
     void importGamepadLayout();
     bool loadGamepadLayout(const QByteArray &json, QString *error);
+    bool saveGamepadLayout(const QByteArray &json, QString *error);
 
 
     void showToolForm(bool show = true);

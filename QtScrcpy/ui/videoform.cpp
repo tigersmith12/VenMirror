@@ -39,6 +39,7 @@
 #include <Windows.h>
 #endif
 
+#include "../gamepad/gamepadlayoutdialog.h"
 #include "adbprocess.h"
 #include "config.h"
 #include "iconhelper.h"
@@ -252,14 +253,60 @@ void VideoForm::importGamepadLayout()
         QMessageBox::warning(this, tr("Controller layout"), error);
         return;
     }
+    if (!saveGamepadLayout(json, &error)) {
+        QMessageBox::warning(this, tr("Controller layout"), error);
+        return;
+    }
+    releaseHeldInputs();
+    gamepad::applyLayout(&m_gamepadState, bindings);
+    if (!m_gamepadOpen) startVirtualGamepad();
+}
+
+bool VideoForm::saveGamepadLayout(const QByteArray &json, QString *error)
+{
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if (dir.isEmpty() || !QDir().mkpath(dir)) {
-        QMessageBox::warning(this, tr("Controller layout"), tr("Could not create the settings directory."));
-        return;
+        if (error) *error = tr("Could not create the settings directory.");
+        return false;
     }
     QSaveFile saved(QDir(dir).filePath(QStringLiteral("gamepad-layout.json")));
     if (!saved.open(QIODevice::WriteOnly) || saved.write(json) != json.size() || !saved.commit()) {
-        QMessageBox::warning(this, tr("Controller layout"), tr("Could not save the layout."));
+        if (error) *error = tr("Could not save the layout.");
+        return false;
+    }
+    return true;
+}
+
+void VideoForm::editGamepadLayout()
+{
+    if (m_editing) return;
+    const QString userLayout = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
+        .filePath(QStringLiteral("gamepad-layout.json"));
+    const QString defaultLayout = QDir(QString::fromLocal8Bit(qgetenv("QTSCRCPY_DEFAULT_KEYMAP_PATH")))
+        .filePath(QStringLiteral("gamepad/xbox-default.json"));
+    QFile file(QFileInfo::exists(userLayout) ? userLayout : defaultLayout);
+    QString error;
+    std::vector<gamepad::Binding> bindings;
+    if (!file.open(QIODevice::ReadOnly)) {
+        QMessageBox::warning(this, tr("Controller layout"), tr("Could not open the layout."));
+        return;
+    }
+    const QByteArray json = file.readAll();
+    if (!gamepad::parseLayout(json, &bindings, &error)) {
+        QMessageBox::warning(this, tr("Controller layout"), error);
+        return;
+    }
+    releaseHeldInputs();
+    int reservedInput = 0;
+    if (!m_overlayKeyMap.isNull()) {
+        reservedInput = m_overlayKeyMap->isSwitchOnKeyboard() ? m_overlayKeyMap->getSwitchKey()
+            : gamepad::mouseInput(m_overlayKeyMap->getSwitchKey());
+    }
+    GamepadLayoutDialog dialog(json, reservedInput, this);
+    if (dialog.exec() != QDialog::Accepted) return;
+    const QByteArray updated = dialog.json();
+    if (!gamepad::parseLayout(updated, &bindings, &error) || !saveGamepadLayout(updated, &error)) {
+        QMessageBox::warning(this, tr("Controller layout"), error);
         return;
     }
     releaseHeldInputs();
@@ -695,6 +742,10 @@ void VideoForm::installShortcut()
         }
         emit device->postCut();
     });
+
+    shortcut = new QShortcut(QKeySequence("Ctrl+Alt+G"), this);
+    shortcut->setAutoRepeat(false);
+    connect(shortcut, &QShortcut::activated, this, [this]() { editGamepadLayout(); });
 
     // Import an Xbox layout without replacing the touch keymap.
     shortcut = new QShortcut(QKeySequence("Ctrl+Alt+L"), this);

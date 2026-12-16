@@ -31,6 +31,14 @@
     </widget>
    </item>
    <item>
+    <widget class="QPushButton" name="gamepadBtn">
+     <property name="toolTip">
+      <string>controller mapping (Ctrl+Alt+G)</string>
+     </property>
+     <property name="text"><string/></property>
+    </widget>
+   </item>
+   <item>
     <widget class="QPushButton" name="fullScreenBtn">
      <property name="toolTip">
       <string>full screen (Ctrl+F)</string>

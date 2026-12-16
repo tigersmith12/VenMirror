@@ -19,8 +19,11 @@ Camera mode does not use the controller.
 The shipped initial mapping is `keymap/gamepad/xbox-default.json`. In the video
 window, **Ctrl+Alt+L** imports a JSON layout. A successfully imported layout is
 saved in the application's user-data directory and reused on later connections.
-The import does not change the touch keymap. A visual mapping editor is planned
-but not yet available.
+The import does not change the touch keymap. Use the controller icon in the
+video toolbar (or **Ctrl+Alt+G**) to edit the active controller layout. Select
+a control on the panel, then press its new key or mouse button; the clear and
+cancel-capture buttons are below the panel. Save applies the layout without
+changing the touch keymap.
 
 The format is versioned and maps each controller control to an array of Qt key
 names or mouse-button names. Multiple inputs can trigger one control, and an
