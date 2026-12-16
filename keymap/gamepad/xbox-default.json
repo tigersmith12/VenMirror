@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "bindings": {
+    "LX-": ["Key_A"], "LX+": ["Key_D"],
+    "LY-": ["Key_W"], "LY+": ["Key_S"],
+    "RX-": ["Key_Left"], "RX+": ["Key_Right"],
+    "RY-": ["Key_Up"], "RY+": ["Key_Down"],
+    "A": ["Key_Space"], "B": ["Key_C"], "X": ["Key_E"], "Y": ["Key_Q"],
+    "LB": ["Key_1"], "RB": ["Key_3"], "LT": ["Key_2"], "RT": ["Key_4"],
+    "L3": ["Key_Shift"], "R3": ["Key_Control"],
+    "Back": ["Key_Tab"], "Start": ["Key_Return"], "Guide": [],
+    "DpadUp": ["Key_I"], "DpadDown": ["Key_K"],
+    "DpadLeft": ["Key_J"], "DpadRight": ["Key_L"]
+  }
+}
