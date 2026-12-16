@@ -247,6 +247,12 @@ void VideoForm::importGamepadLayout()
         return;
     }
     const QByteArray json = file.readAll();
+    const QFileDevice::FileError readError = file.error();
+    file.close();
+    if (readError != QFileDevice::NoError) {
+        QMessageBox::warning(this, tr("Controller layout"), tr("Could not read the layout file."));
+        return;
+    }
     std::vector<gamepad::Binding> bindings;
     QString error;
     if (!gamepad::parseLayout(json, &bindings, &error)) {
@@ -271,7 +277,7 @@ bool VideoForm::saveGamepadLayout(const QByteArray &json, QString *error)
     }
     QSaveFile saved(QDir(dir).filePath(QStringLiteral("gamepad-layout.json")));
     if (!saved.open(QIODevice::WriteOnly) || saved.write(json) != json.size() || !saved.commit()) {
-        if (error) *error = tr("Could not save the layout.");
+        if (error) *error = tr("Could not save the layout: %1").arg(saved.errorString());
         return false;
     }
     return true;
@@ -292,6 +298,12 @@ void VideoForm::editGamepadLayout()
         return;
     }
     const QByteArray json = file.readAll();
+    const QFileDevice::FileError readError = file.error();
+    file.close();
+    if (readError != QFileDevice::NoError) {
+        QMessageBox::warning(this, tr("Controller layout"), tr("Could not read the layout file."));
+        return;
+    }
     if (!gamepad::parseLayout(json, &bindings, &error)) {
         QMessageBox::warning(this, tr("Controller layout"), error);
         return;
@@ -303,11 +315,12 @@ void VideoForm::editGamepadLayout()
             : gamepad::mouseInput(m_overlayKeyMap->getSwitchKey());
     }
     GamepadLayoutDialog dialog(json, reservedInput, this);
-    if (dialog.exec() != QDialog::Accepted) return;
-    const QByteArray updated = dialog.json();
-    if (!gamepad::parseLayout(updated, &bindings, &error) || !saveGamepadLayout(updated, &error)) {
+    for (;;) {
+        if (dialog.exec() != QDialog::Accepted) return;
+        const QByteArray updated = dialog.json();
+        if (gamepad::parseLayout(updated, &bindings, &error) && saveGamepadLayout(updated, &error)) break;
         QMessageBox::warning(this, tr("Controller layout"), error);
-        return;
+        // Keep the edited bindings so the user can retry or cancel.
     }
     releaseHeldInputs();
     gamepad::applyLayout(&m_gamepadState, bindings);
