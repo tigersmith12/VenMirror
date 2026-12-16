@@ -2252,7 +2252,7 @@ void Dialog::syncPresetLevelToUi()
 // WiFi sin USB — VenMirror v1.1.0 (depuración inalámbrica, Android 11+).
 //
 // Dos caminos visibles y separados:
-//   A) "WiFi via USB (first time)": lo que ya existía (cable, botón
+//   A) "WiFi por USB (primera vez)": lo que ya existía (cable, botón
 //      "Start adbd" = `adb tcpip 5555`, y después `adb connect IP:5555`).
 //      Sigue siendo el camino para Android 10 o anterior.
 //   B) "WiFi sin USB" (este panel): emparejar con código de 6 dígitos
@@ -2653,7 +2653,7 @@ void Dialog::wifiFinish5555Scan(const QStringList &found)
     m_wifiScanning5555 = false;
     if (found.isEmpty()) {
         outLog(tr("No phones were found with port 5555 open. "
-              "First enable wireless debugging on the phone or connect via USB once."));
+                  "First enable wireless debugging on the phone or connect via USB once."));
         return;
     }
     outLog(tr("Found %1 phone(s) on port 5555: %2").arg(found.size()).arg(found.join(", ")));

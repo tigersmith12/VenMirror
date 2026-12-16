@@ -2659,7 +2659,7 @@ bool VideoForm::editHandleMousePress(QMouseEvent *event)
     }
     // Fase 3: capturando la tecla de cambio: un clic (izq./der.) sobre el
     // vídeo la asigna como botón del ratón (AT_MOUSE). Un clic sobre el
-    // botón "Switch" de la paleta cancela la captura; un clic sobre otro
+    // botón "Cambio" de la paleta cancela la captura; un clic sobre otro
     // botón de la paleta cae al despacho normal de abajo; fuera del vídeo
     // no se asigna nada.
     if (m_editAwaitingSwitchKey
@@ -2707,7 +2707,7 @@ bool VideoForm::editHandleMousePress(QMouseEvent *event)
     QString hit = editPaletteHit(local);
     if (!hit.isEmpty()) {
         // Cualquier otro botón de la paleta cancela la captura de la tecla
-        // de cambio (el botón "Switch" la conmuta en su propia rama).
+        // de cambio (el botón "Cambio" la conmuta en su propia rama).
         if (hit != "switch") {
             m_editAwaitingSwitchKey = false;
         }
