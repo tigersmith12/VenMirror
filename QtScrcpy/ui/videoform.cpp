@@ -1301,9 +1301,11 @@ void VideoForm::keyPressEvent(QKeyEvent *event)
     }
     // VenMirror v1.1.0: F1 mantenida muestra el mapa activo (overlay).
     // No llega al dispositivo: es solo una ayuda visual.
-    if (event->key() == Qt::Key_F1 && !event->isAutoRepeat()) {
-        m_showKeymapOverlay = true;
-        updateKeymapOverlay();
+    if (event->key() == Qt::Key_F1) {
+        if (!event->isAutoRepeat()) {
+            m_showKeymapOverlay = true;
+            updateKeymapOverlay();
+        }
         event->accept();
         return;
     }
@@ -1349,8 +1351,10 @@ void VideoForm::keyReleaseEvent(QKeyEvent *event)
     }
     // VenMirror v1.1.0: al soltar F1 desaparece el overlay del mapa.
     if (event->key() == Qt::Key_F1) {
-        m_showKeymapOverlay = false;
-        updateKeymapOverlay();
+        if (!event->isAutoRepeat()) {
+            m_showKeymapOverlay = false;
+            updateKeymapOverlay();
+        }
         event->accept();
         return;
     }
@@ -1378,6 +1382,10 @@ bool VideoForm::event(QEvent *event)
     // release real nunca llega: se sueltan las entradas que quedaron
     // pulsadas para no dejar toques colgados en el teléfono.
     if (event->type() == QEvent::WindowDeactivate) {
+        if (m_showKeymapOverlay) {
+            m_showKeymapOverlay = false;
+            updateKeymapOverlay();
+        }
         releaseHeldInputs();
     }
     return QWidget::event(event);
