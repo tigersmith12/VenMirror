@@ -26,6 +26,9 @@
         <file>qss/psblack/spin_up_arrow.svg</file>
         <file>i18n/en_US.qm</file>
         <file>i18n/es_ES.qm</file>
+        <file>i18n/fr_FR.qm</file>
+        <file>i18n/de_DE.qm</file>
+        <file>i18n/pt_BR.qm</file>
         <file>i18n/zh_CN.qm</file>
         <file>i18n/ja_JP.qm</file>
         <file>i18n/ko_KR.qm</file>

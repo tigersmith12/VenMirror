@@ -521,6 +521,9 @@ void Dialog::initAdvancedConfigUi(QWidget *parent)
     m_configLanguageBox->addItem("简体中文", "zh_CN");
     m_configLanguageBox->addItem("English", "en_US");
     m_configLanguageBox->addItem("Español", "es_ES");
+    m_configLanguageBox->addItem("Français", "fr_FR");
+    m_configLanguageBox->addItem("Deutsch", "de_DE");
+    m_configLanguageBox->addItem("Português (Brasil)", "pt_BR");
     m_configLanguageBox->setToolTip(tr("Takes effect after restarting VenMirror."));
     m_configLanguageBox->addItem("日本語", "ja_JP");
     m_configLanguageBox->addItem("한국어", "ko_KR");

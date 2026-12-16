@@ -5,6 +5,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 I18N = Path(__file__).resolve().parents[1] / "QtScrcpy" / "res" / "i18n"
+TRANSLATED_LANGUAGES = ("es_ES", "zh_CN", "ja_JP", "ko_KR", "fr_FR", "de_DE", "pt_BR")
+NEW_LANGUAGES = ("fr_FR", "de_DE", "pt_BR")
 
 
 def entries(language):
@@ -27,7 +29,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertNotEqual(translation.text, key[1])
 
     def test_format_placeholders_are_preserved(self):
-        for language in ("es_ES", "zh_CN", "ja_JP", "ko_KR"):
+        for language in TRANSLATED_LANGUAGES:
             for (context, source), translation in entries(language).items():
                 if translation is None or translation.get("type") in ("unfinished", "vanished", "obsolete"):
                     continue
@@ -35,10 +37,25 @@ class CatalogTests(unittest.TestCase):
                     placeholders = lambda text: sorted(re.findall(r"%[1-9]\d*", text))
                     self.assertEqual(placeholders(source), placeholders("".join(translation.itertext())))
 
-    def test_spanish_catalog_is_bundled(self):
+    def test_catalogs_are_bundled(self):
         qrc = ET.parse(I18N.parent / "res.qrc")
-        self.assertIn("i18n/es_ES.qm", [entry.text for entry in qrc.findall(".//file")])
-        self.assertTrue((I18N / "es_ES.qm").is_file())
+        resources = [entry.text for entry in qrc.findall(".//file")]
+        for language in TRANSLATED_LANGUAGES:
+            with self.subTest(language=language):
+                self.assertIn("i18n/" + language + ".qm", resources)
+                self.assertTrue((I18N / (language + ".qm")).is_file())
+
+    def test_new_and_completed_catalogs_cover_active_sources(self):
+        reference = entries("es_ES")
+        for language in ("zh_CN", "ja_JP", "ko_KR", *NEW_LANGUAGES):
+            catalog = entries(language)
+            for key, translation in reference.items():
+                if translation is None or translation.get("type") in ("vanished", "obsolete"):
+                    continue
+                with self.subTest(language=language, source=key):
+                    translated = catalog[key]
+                    self.assertNotIn(translated.get("type"), ("unfinished", "vanished", "obsolete"))
+                    self.assertTrue("".join(translated.itertext()))
 
 
 if __name__ == "__main__":

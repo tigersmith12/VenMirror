@@ -301,35 +301,35 @@
     </message>
     <message>
         <source>Pairing failed. Check the 6-digit code and port, then try again.</source>
-        <translation type="unfinished" />
+        <translation>페어링에 실패했습니다. 6자리 코드와 포트를 확인하고 다시 시도하세요.</translation>
     </message>
     <message>
         <source>Paired successfully. Searching for the connection port...</source>
-        <translation type="unfinished" />
+        <translation>페어링되었습니다. 연결 포트를 찾는 중...</translation>
     </message>
     <message>
         <source>Takes effect after restarting VenMirror.</source>
-        <translation type="unfinished" />
+        <translation>VenMirror를 다시 시작하면 적용됩니다.</translation>
     </message>
     <message>
         <source>The settings were saved to config.ini. Restart VenMirror for all changes to take effect.</source>
-        <translation type="unfinished" />
+        <translation>설정이 config.ini에 저장되었습니다. 모든 변경 사항을 적용하려면 VenMirror를 다시 시작하세요.</translation>
     </message>
     <message>
         <source>No device is connected to edit the keymap</source>
-        <translation type="unfinished" />
+        <translation>키맵을 편집할 연결된 기기가 없습니다</translation>
     </message>
     <message>
         <source>No active video window is available to edit the keymap</source>
-        <translation type="unfinished" />
+        <translation>키맵을 편집할 활성 비디오 창이 없습니다</translation>
     </message>
     <message>
         <source>Profile</source>
-        <translation type="unfinished" />
+        <translation>프로필</translation>
     </message>
     <message>
         <source>Keymap "%1" was not found.</source>
-        <translation type="unfinished" />
+        <translation>키맵 "%1"을 찾을 수 없습니다.</translation>
     </message>
     <message>
         <source>Save profile</source>
@@ -337,31 +337,31 @@
     </message>
     <message>
         <source>First select a keymap.</source>
-        <translation type="unfinished" />
+        <translation>먼저 키맵을 선택하세요.</translation>
     </message>
     <message>
         <source>Profile name:</source>
-        <translation type="unfinished" />
+        <translation>프로필 이름:</translation>
     </message>
     <message>
         <source>Game package (optional):</source>
-        <translation type="unfinished" />
+        <translation>게임 패키지 (선택 사항):</translation>
     </message>
     <message>
         <source>Could not write profiles.json to the keymap folder.</source>
-        <translation type="unfinished" />
+        <translation>키맵 폴더에 profiles.json을 쓸 수 없습니다.</translation>
     </message>
     <message>
         <source>Profile saved: %1 -&gt; %2</source>
-        <translation type="unfinished" />
+        <translation>프로필 저장됨: %1 -&gt; %2</translation>
     </message>
     <message>
         <source>Import keymap</source>
-        <translation type="unfinished" />
+        <translation>키맵 가져오기</translation>
     </message>
     <message>
         <source>Keymaps (*.json)</source>
-        <translation type="unfinished" />
+        <translation>키맵 (*.json)</translation>
     </message>
     <message>
         <source>Import</source>
@@ -369,23 +369,23 @@
     </message>
     <message>
         <source>Could not read the selected file.</source>
-        <translation type="unfinished" />
+        <translation>선택한 파일을 읽을 수 없습니다.</translation>
     </message>
     <message>
         <source>The file is not a valid keymap (missing "keyMapNodes").</source>
-        <translation type="unfinished" />
+        <translation>유효한 키맵이 아닙니다 ("keyMapNodes" 누락).</translation>
     </message>
     <message>
         <source>A keymap named "%1" already exists. Overwrite it?</source>
-        <translation type="unfinished" />
+        <translation>"%1" 키맵이 이미 있습니다. 덮어쓰시겠습니까?</translation>
     </message>
     <message>
         <source>Could not copy the file to the keymap folder.</source>
-        <translation type="unfinished" />
+        <translation>키맵 폴더에 파일을 복사할 수 없습니다.</translation>
     </message>
     <message>
         <source>Keymap imported: %1</source>
-        <translation type="unfinished" />
+        <translation>키맵 가져옴: %1</translation>
     </message>
     <message>
         <source>Export</source>
@@ -393,23 +393,23 @@
     </message>
     <message>
         <source>Export keymap</source>
-        <translation type="unfinished" />
+        <translation>키맵 내보내기</translation>
     </message>
     <message>
         <source>The file is already in that location.</source>
-        <translation type="unfinished" />
+        <translation>파일이 이미 해당 위치에 있습니다.</translation>
     </message>
     <message>
         <source>"%1" already exists. Overwrite it?</source>
-        <translation type="unfinished" />
+        <translation>"%1"이 이미 있습니다. 덮어쓰시겠습니까?</translation>
     </message>
     <message>
         <source>Could not export the keymap.</source>
-        <translation type="unfinished" />
+        <translation>키맵을 내보낼 수 없습니다.</translation>
     </message>
     <message>
         <source>Keymap exported: %1</source>
-        <translation type="unfinished" />
+        <translation>키맵 내보냄: %1</translation>
     </message>
     <message>
         <source>WiFi via USB (first time)</source>
@@ -425,7 +425,7 @@
     </message>
     <message>
         <source>e.g. 37099</source>
-        <translation type="unfinished" />
+        <translation>예: 37099</translation>
     </message>
     <message>
         <source>Pairing port:</source>
@@ -437,7 +437,7 @@
     </message>
     <message>
         <source>e.g. 39543</source>
-        <translation type="unfinished" />
+        <translation>예: 39543</translation>
     </message>
     <message>
         <source>Connection port:</source>
@@ -461,87 +461,87 @@
     </message>
     <message>
         <source>On your phone: Settings &gt; Developer options &gt; Wireless debugging &gt; “Pair device with pairing code” (or with QR code). Without USB, Android 11 or later is required; on Android 10 or earlier use “WiFi via USB”.</source>
-        <translation type="unfinished" />
+        <translation>휴대전화에서 설정 &gt; 개발자 옵션 &gt; 무선 디버깅 &gt; 페어링 코드로 기기 페어링 (또는 QR 코드)을 선택하세요. USB 없이 사용하려면 Android 11 이상이 필요합니다. Android 10 이하는 USB를 통한 WiFi를 사용하세요.</translation>
     </message>
     <message>
         <source>Enter the phone IP address (e.g. 192.168.0.1).</source>
-        <translation type="unfinished" />
+        <translation>휴대전화 IP 주소를 입력하세요 (예: 192.168.0.1).</translation>
     </message>
     <message>
         <source>Enter the pairing port shown on the phone.</source>
-        <translation type="unfinished" />
+        <translation>휴대전화에 표시된 페어링 포트를 입력하세요.</translation>
     </message>
     <message>
         <source>The pairing code must have 6 digits.</source>
-        <translation type="unfinished" />
+        <translation>페어링 코드는 6자리여야 합니다.</translation>
     </message>
     <message>
         <source>Pairing with %1:%2...</source>
-        <translation type="unfinished" />
+        <translation>%1:%2와 페어링 중...</translation>
     </message>
     <message>
         <source>Enter the connection port shown on the phone.</source>
-        <translation type="unfinished" />
+        <translation>휴대전화에 표시된 연결 포트를 입력하세요.</translation>
     </message>
     <message>
         <source>Searching for phones on WiFi (mDNS)...</source>
-        <translation type="unfinished" />
+        <translation>WiFi에서 휴대전화를 검색 중 (mDNS)...</translation>
     </message>
     <message>
         <source>Scan the QR code on your phone: Wireless debugging &gt; Pair device with QR code.</source>
-        <translation type="unfinished" />
+        <translation>휴대전화에서 QR 코드를 스캔하세요: 무선 디버깅 &gt; QR 코드로 기기 페어링.</translation>
     </message>
     <message>
         <source>Could not generate the QR code.</source>
-        <translation type="unfinished" />
+        <translation>QR 코드를 생성할 수 없습니다.</translation>
     </message>
     <message>
         <source>Pair with QR code</source>
-        <translation type="unfinished" />
+        <translation>QR 코드로 페어링</translation>
     </message>
     <message>
         <source>On your phone: Settings &gt; Developer options &gt; Wireless debugging &gt; “Pair device with QR code” and scan this code. The code expires after 2 minutes. If this window closes, press “Show QR” again.</source>
-        <translation type="unfinished" />
+        <translation>휴대전화에서 설정 &gt; 개발자 옵션 &gt; 무선 디버깅 &gt; QR 코드로 기기 페어링을 선택하고 이 코드를 스캔하세요. 코드는 2분 후 만료됩니다. 창이 닫히면 QR 표시를 다시 누르세요.</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished" />
+        <translation>닫기</translation>
     </message>
     <message>
         <source>Timed out: the phone did not scan the QR code. Press “Show QR” again.</source>
-        <translation type="unfinished" />
+        <translation>시간 초과: 휴대전화가 QR 코드를 스캔하지 않았습니다. QR 표시를 다시 누르세요.</translation>
     </message>
     <message>
         <source>Paired, but the connection port did not appear. Wait a few seconds and press “Search WiFi”.</source>
-        <translation type="unfinished" />
+        <translation>페어링되었지만 연결 포트가 나타나지 않았습니다. 잠시 기다린 후 WiFi 검색을 누르세요.</translation>
     </message>
     <message>
         <source>Connecting to %1 over WiFi...</source>
-        <translation type="unfinished" />
+        <translation>WiFi로 %1에 연결 중...</translation>
     </message>
     <message>
         <source>Phone found via QR (%1). Pairing...</source>
-        <translation type="unfinished" />
+        <translation>QR로 휴대전화를 찾았습니다 (%1). 페어링 중...</translation>
     </message>
     <message>
         <source>mDNS found no phones. Scanning port 5555...</source>
-        <translation type="unfinished" />
+        <translation>mDNS에서 휴대전화를 찾지 못했습니다. 포트 5555를 검색 중...</translation>
     </message>
     <message>
         <source>Found %1 phone(s) over WiFi: %2</source>
-        <translation type="unfinished" />
+        <translation>WiFi에서 휴대전화 %1대 발견: %2</translation>
     </message>
     <message>
         <source>Scanning port 5555 on the local network (this takes a few seconds)...</source>
-        <translation type="unfinished" />
+        <translation>로컬 네트워크에서 포트 5555를 검색 중 (몇 초 소요)...</translation>
     </message>
     <message>
         <source>No phones were found with port 5555 open. First enable wireless debugging on the phone or connect via USB once.</source>
-        <translation type="unfinished" />
+        <translation>포트 5555가 열린 휴대전화를 찾지 못했습니다. 먼저 무선 디버깅을 활성화하거나 USB로 한 번 연결하세요.</translation>
     </message>
     <message>
         <source>Found %1 phone(s) on port 5555: %2</source>
-        <translation type="unfinished" />
+        <translation>포트 5555에서 휴대전화 %1대 발견: %2</translation>
     </message>
 </context>
 <context>
@@ -689,175 +689,175 @@
     </message>
     <message>
         <source>The file is not valid JSON; starting with an empty keymap.</source>
-        <translation type="unfinished" />
+        <translation>유효한 JSON 파일이 아닙니다. 빈 키맵으로 시작합니다.</translation>
     </message>
     <message>
         <source>No file is available to save the keymap.</source>
-        <translation type="unfinished" />
+        <translation>키맵을 저장할 파일이 없습니다.</translation>
     </message>
     <message>
         <source>Save keymap</source>
-        <translation type="unfinished" />
+        <translation>키맵 저장</translation>
     </message>
     <message>
         <source>Keymap name:</source>
-        <translation type="unfinished" />
+        <translation>키맵 이름:</translation>
     </message>
     <message>
         <source>Invalid name. Use only letters, numbers, hyphens, underscores and periods.</source>
-        <translation type="unfinished" />
+        <translation>잘못된 이름입니다. 문자, 숫자, 하이픈, 밑줄, 마침표만 사용하세요.</translation>
     </message>
     <message>
         <source>"%1" already exists. Overwrite it?</source>
-        <translation type="unfinished" />
+        <translation>"%1"이 이미 있습니다. 덮어쓰시겠습니까?</translation>
     </message>
     <message>
         <source>Keymap saved as %1 and applied</source>
-        <translation type="unfinished" />
+        <translation>키맵을 %1로 저장하고 적용했습니다</translation>
     </message>
     <message>
         <source>Keymap saved and applied</source>
-        <translation type="unfinished" />
+        <translation>키맵을 저장하고 적용했습니다</translation>
     </message>
     <message>
         <source>Error: the generated keymap is invalid and was not saved.</source>
-        <translation type="unfinished" />
+        <translation>오류: 생성된 키맵이 유효하지 않아 저장되지 않았습니다.</translation>
     </message>
     <message>
         <source>Error: could not write %1</source>
-        <translation type="unfinished" />
+        <translation>오류: %1에 쓸 수 없습니다</translation>
     </message>
     <message>
         <source>Click: select · Drag: move · Key: assign · Delete: remove · Ctrl+D: duplicate · Ctrl+S: save · Ctrl+Shift+S: save as · F1: view map · Esc: exit</source>
-        <translation type="unfinished" />
+        <translation>클릭: 선택 · 드래그: 이동 · 키: 할당 · Delete: 삭제 · Ctrl+D: 복제 · Ctrl+S: 저장 · Ctrl+Shift+S: 다른 이름으로 저장 · F1: 맵 보기 · Esc: 종료</translation>
     </message>
     <message>
         <source>Switch: %1 · %2</source>
-        <translation type="unfinished" />
+        <translation>전환: %1 · %2</translation>
     </message>
     <message>
         <source>Mouse camera disabled.</source>
-        <translation type="unfinished" />
+        <translation>마우스 카메라가 비활성화되었습니다.</translation>
     </message>
     <message>
         <source>Mouse camera enabled. Drag it to move the starting point.</source>
-        <translation type="unfinished" />
+        <translation>마우스 카메라가 활성화되었습니다. 드래그하여 시작점을 이동하세요.</translation>
     </message>
     <message>
         <source>Tap %1</source>
-        <translation type="unfinished" />
+        <translation>탭 %1</translation>
     </message>
     <message>
         <source>Multi-tap %1</source>
-        <translation type="unfinished" />
+        <translation>다중 탭 %1</translation>
     </message>
     <message>
         <source>Joystick (move) %1</source>
-        <translation type="unfinished" />
+        <translation>조이스틱 (이동) %1</translation>
     </message>
     <message>
         <source>Drag %1</source>
-        <translation type="unfinished" />
+        <translation>드래그 %1</translation>
     </message>
     <message>
         <source>Mouse camera %1</source>
-        <translation type="unfinished" />
+        <translation>마우스 카메라 %1</translation>
     </message>
     <message>
         <source>Android key %1</source>
-        <translation type="unfinished" />
+        <translation>Android 키 %1</translation>
     </message>
     <message>
         <source>Mouse</source>
-        <translation type="unfinished" />
+        <translation>마우스</translation>
     </message>
     <message>
         <source>No active keymap</source>
-        <translation type="unfinished" />
+        <translation>활성 키맵 없음</translation>
     </message>
     <message>
         <source>Apply a keymap using the Apply button.</source>
-        <translation type="unfinished" />
+        <translation>적용 버튼으로 키맵을 적용하세요.</translation>
     </message>
     <message>
         <source>Active keymap — release F1 to hide · Switch: %1</source>
-        <translation type="unfinished" />
+        <translation>활성 키맵 — F1을 놓으면 숨김 · 전환: %1</translation>
     </message>
     <message>
         <source>Mouse — %1</source>
-        <translation type="unfinished" />
+        <translation>마우스 — %1</translation>
     </message>
     <message>
         <source>… and %1 more</source>
-        <translation type="unfinished" />
+        <translation>…외 %1개</translation>
     </message>
     <message>
         <source>Joystick keys</source>
-        <translation type="unfinished" />
+        <translation>조이스틱 키</translation>
     </message>
     <message>
         <source>Up</source>
-        <translation type="unfinished" />
+        <translation>위</translation>
     </message>
     <message>
         <source>Down</source>
-        <translation type="unfinished" />
+        <translation>아래</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished" />
+        <translation>왼쪽</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished" />
+        <translation>오른쪽</translation>
     </message>
     <message>
         <source>Press a button, then a key to change it. F1 and the switch key cannot be used.</source>
-        <translation type="unfinished" />
+        <translation>버튼을 누른 다음 키를 눌러 변경하세요. F1과 전환 키는 사용할 수 없습니다.</translation>
     </message>
     <message>
         <source>Press a key…</source>
-        <translation type="unfinished" />
+        <translation>키를 누르세요…</translation>
     </message>
     <message>
         <source>Press a key (Esc to cancel). F1 and the switch key cannot be used.</source>
-        <translation type="unfinished" />
+        <translation>키를 누르세요 (Esc로 취소). F1과 전환 키는 사용할 수 없습니다.</translation>
     </message>
     <message>
         <source>Joystick keys updated.</source>
-        <translation type="unfinished" />
+        <translation>조이스틱 키가 업데이트되었습니다.</translation>
     </message>
     <message>
         <source>Could not change joystick keys.</source>
-        <translation type="unfinished" />
+        <translation>조이스틱 키를 변경할 수 없습니다.</translation>
     </message>
     <message>
         <source>Key capture cancelled.</source>
-        <translation type="unfinished" />
+        <translation>키 입력이 취소되었습니다.</translation>
     </message>
     <message>
         <source>Keys with Ctrl/Alt cannot be assigned.</source>
-        <translation type="unfinished" />
+        <translation>Ctrl/Alt 조합은 할당할 수 없습니다.</translation>
     </message>
     <message>
         <source>F1 is reserved for viewing the keymap.</source>
-        <translation type="unfinished" />
+        <translation>F1은 키맵 보기에 예약되어 있습니다.</translation>
     </message>
     <message>
         <source>That key is the keymap switch key.</source>
-        <translation type="unfinished" />
+        <translation>해당 키는 키맵 전환 키입니다.</translation>
     </message>
     <message>
         <source>That key is already used by another joystick direction.</source>
-        <translation type="unfinished" />
+        <translation>해당 키는 다른 조이스틱 방향에서 사용 중입니다.</translation>
     </message>
     <message>
         <source>That key is already used by another control.</source>
-        <translation type="unfinished" />
+        <translation>해당 키는 다른 컨트롤에서 사용 중입니다.</translation>
     </message>
     <message>
         <source>Key assigned. Press OK to apply.</source>
-        <translation type="unfinished" />
+        <translation>키가 할당되었습니다. 확인을 눌러 적용하세요.</translation>
     </message>
     <message>
         <source>Tap</source>
@@ -893,107 +893,107 @@
     </message>
     <message>
         <source>Left click</source>
-        <translation type="unfinished" />
+        <translation>왼쪽 클릭</translation>
     </message>
     <message>
         <source>Right click</source>
-        <translation type="unfinished" />
+        <translation>오른쪽 클릭</translation>
     </message>
     <message>
         <source>Middle click</source>
-        <translation type="unfinished" />
+        <translation>가운데 클릭</translation>
     </message>
     <message>
         <source>Click</source>
-        <translation type="unfinished" />
+        <translation>클릭</translation>
     </message>
     <message>
         <source>Could not add the control.</source>
-        <translation type="unfinished" />
+        <translation>컨트롤을 추가할 수 없습니다.</translation>
     </message>
     <message>
         <source>Joystick placed (WASD). Drag it to move it.</source>
-        <translation type="unfinished" />
+        <translation>조이스틱이 배치되었습니다 (WASD). 드래그하여 이동하세요.</translation>
     </message>
     <message>
         <source>Press a key to assign the control… (Esc to cancel)</source>
-        <translation type="unfinished" />
+        <translation>컨트롤에 할당할 키를 누르세요… (Esc로 취소)</translation>
     </message>
     <message>
         <source>This control cannot be duplicated; place a new one.</source>
-        <translation type="unfinished" />
+        <translation>이 컨트롤은 복제할 수 없습니다. 새로 배치하세요.</translation>
     </message>
     <message>
         <source>Could not duplicate the control.</source>
-        <translation type="unfinished" />
+        <translation>컨트롤을 복제할 수 없습니다.</translation>
     </message>
     <message>
         <source>Copy created: press a key to assign it… (Esc to cancel)</source>
-        <translation type="unfinished" />
+        <translation>복사본이 생성되었습니다. 할당할 키를 누르세요… (Esc로 취소)</translation>
     </message>
     <message>
         <source>That button is already used by a control; choose another.</source>
-        <translation type="unfinished" />
+        <translation>해당 버튼은 이미 사용 중입니다. 다른 버튼을 선택하세요.</translation>
     </message>
     <message>
         <source>Switch key: %1</source>
-        <translation type="unfinished" />
+        <translation>전환 키: %1</translation>
     </message>
     <message>
         <source>Tap: click the video to place it.</source>
-        <translation type="unfinished" />
+        <translation>탭: 비디오를 클릭하여 배치하세요.</translation>
     </message>
     <message>
         <source>Joystick: click the video to place it (WASD).</source>
-        <translation type="unfinished" />
+        <translation>조이스틱: 비디오를 클릭하여 배치하세요 (WASD).</translation>
     </message>
     <message>
         <source>Aim: click the video to place it.</source>
-        <translation type="unfinished" />
+        <translation>조준: 비디오를 클릭하여 배치하세요.</translation>
     </message>
     <message>
         <source>Drag: click the video to place the start point.</source>
-        <translation type="unfinished" />
+        <translation>드래그: 비디오를 클릭하여 시작점을 배치하세요.</translation>
     </message>
     <message>
         <source>Press a key or click to assign the switch key… (Esc to cancel)</source>
-        <translation type="unfinished" />
+        <translation>키를 누르거나 클릭하여 전환 키를 할당하세요… (Esc로 취소)</translation>
     </message>
     <message>
         <source>Joystick selected. Double-click to change its keys.</source>
-        <translation type="unfinished" />
+        <translation>조이스틱이 선택되었습니다. 두 번 클릭하여 키를 변경하세요.</translation>
     </message>
     <message>
         <source>Control selected. Drag it to move it or press a key to change it.</source>
-        <translation type="unfinished" />
+        <translation>컨트롤이 선택되었습니다. 드래그하여 이동하거나 키를 눌러 변경하세요.</translation>
     </message>
     <message>
         <source>F1 is reserved for viewing the keymap; choose another key.</source>
-        <translation type="unfinished" />
+        <translation>F1은 키맵 보기에 예약되어 있습니다. 다른 키를 선택하세요.</translation>
     </message>
     <message>
         <source>That key is already used by a control; choose another.</source>
-        <translation type="unfinished" />
+        <translation>해당 키는 이미 사용 중입니다. 다른 키를 선택하세요.</translation>
     </message>
     <message>
         <source>That is the keymap switch key; choose another.</source>
-        <translation type="unfinished" />
+        <translation>해당 키는 키맵 전환 키입니다. 다른 키를 선택하세요.</translation>
     </message>
     <message>
         <source>That key is already used by another control; choose another.</source>
-        <translation type="unfinished" />
+        <translation>해당 키는 다른 컨트롤에서 사용 중입니다. 다른 키를 선택하세요.</translation>
     </message>
     <message>
         <source>Key assigned: %1</source>
-        <translation type="unfinished" />
+        <translation>할당된 키: %1</translation>
     </message>
     <message>
         <source>That key cannot be assigned to this control.</source>
-        <translation type="unfinished" />
+        <translation>해당 키는 이 컨트롤에 할당할 수 없습니다.</translation>
     </message>
     <message>
         <source>Control deleted.</source>
-        <translation type="unfinished" />
+        <translation>컨트롤이 삭제되었습니다.</translation>
     </message>
 </context>
 <context>
