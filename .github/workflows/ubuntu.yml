@@ -137,7 +137,12 @@ jobs:
           ENV_QT_PATH: ${{ github.workspace }}/Qt/${{ matrix.qt-ver }}
         run: |
           python3 ci/generate-version.py
-          ci/linux/build_for_linux.sh "Release"
+          if ! ci/linux/build_for_linux.sh "Release" > /tmp/venmirror-build.log 2>&1; then
+            tail -n 100 /tmp/venmirror-build.log
+            errors=$(tail -n 100 /tmp/venmirror-build.log)
+            echo "::error::${errors//$'\n'/%0A}"
+            exit 1
+          fi
       - name: Get the version
         shell: bash
         id: get-version
