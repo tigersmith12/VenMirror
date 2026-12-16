@@ -183,7 +183,7 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
                 // incorrectos, o el teléfono cerró el emparejamiento).
                 QString err = m_adb.getErrorOut().trimmed();
                 log = err.isEmpty()
-                          ? "No se pudo emparejar. Revisa el código de 6 dígitos y el puerto, y vuelve a intentarlo."
+                          ? "Pairing failed. Check the 6-digit code and port, then try again."
                           : err;
                 m_wifiMdnsTimer.stop();
                 m_wifiQrPairing = false;
@@ -233,7 +233,7 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
                 // confía en esta PC; ahora hay que encontrar su puerto
                 // de conexión (_adb-tls-connect) con un sondeo mDNS.
                 QString out = m_adb.getStdOut().trimmed();
-                log = out.isEmpty() ? "Emparejado correctamente. Buscando el puerto de conexión..." : out;
+                log = out.isEmpty() ? "Paired successfully. Searching for the connection port..." : out;
                 if (m_wifiQrDialog) {
                     m_wifiQrDialog->close();
                 }
@@ -853,7 +853,7 @@ void Dialog::loadProfiles()
     QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseError);
     file.close();
     if (parseError.error != QJsonParseError::NoError || !doc.isArray()) {
-        qWarning() << "profiles.json no válido:" << path;
+        qWarning() << "Invalid profiles.json:" << path;
         return;
     }
     const QJsonArray profiles = doc.array();
@@ -1662,13 +1662,13 @@ void Dialog::on_editScriptBtn_clicked()
     const QString serial = ui->serialBox->currentText().trimmed();
     auto device = qsc::IDeviceManage::getInstance().getDevice(serial);
     if (!device) {
-        qInfo() << "No hay ningún dispositivo conectado para editar el mapa de teclas";
+        qInfo() << "No device is connected to edit the keymap";
         return;
     }
 
     VideoForm *videoForm = static_cast<VideoForm*>(device->getUserData());
     if (!videoForm) {
-        qInfo() << "No hay ninguna ventana de vídeo activa para editar el mapa de teclas";
+        qInfo() << "No active video window is available to edit the keymap";
         return;
     }
 
@@ -1707,8 +1707,8 @@ void Dialog::on_profileBox_currentIndexChanged(const QString &arg1)
         gameIndex = ui->gameBox->findText(keymap);
     }
     if (gameIndex < 0) {
-        QMessageBox::warning(this, "Perfil",
-                             QString("No se encontró el mapa de teclas \"%1\".").arg(keymap));
+        QMessageBox::warning(this, "Profile",
+                             QString("Keymap \"%1\" was not found.").arg(keymap));
         return;
     }
     m_loadingProfiles = true;
@@ -1722,11 +1722,11 @@ void Dialog::on_saveProfileBtn_clicked()
 {
     const QString fileName = ui->gameBox->currentText();
     if (fileName.isEmpty()) {
-        QMessageBox::warning(this, "Guardar perfil", "Primero elige un mapa de teclas.");
+        QMessageBox::warning(this, "Save profile", "First select a keymap.");
         return;
     }
     bool ok = false;
-    const QString name = QInputDialog::getText(this, "Guardar perfil", "Nombre del perfil:",
+    const QString name = QInputDialog::getText(this, "Save profile", "Profile name:",
                                                QLineEdit::Normal, QFileInfo(fileName).baseName(), &ok);
     if (!ok || name.trimmed().isEmpty()) {
         return;
@@ -1738,7 +1738,7 @@ void Dialog::on_saveProfileBtn_clicked()
             break;
         }
     }
-    const QString package = QInputDialog::getText(this, "Guardar perfil", "Paquete del juego (opcional):",
+    const QString package = QInputDialog::getText(this, "Save profile", "Game package (optional):",
                                                   QLineEdit::Normal, existingPackage, &ok);
     if (!ok) {
         return;
@@ -1760,8 +1760,8 @@ void Dialog::on_saveProfileBtn_clicked()
         m_profiles.append(profile);
     }
     if (!saveProfiles()) {
-        QMessageBox::warning(this, "Guardar perfil",
-                             "No se pudo escribir profiles.json en la carpeta de mapas.");
+        QMessageBox::warning(this, "Save profile",
+                             "Could not write profiles.json to the keymap folder.");
         return;
     }
     refreshProfiles();
@@ -1771,13 +1771,13 @@ void Dialog::on_saveProfileBtn_clicked()
         ui->profileBox->setCurrentIndex(index);
         m_loadingProfiles = false;
     }
-    outLog(QString("Perfil guardado: %1 -> %2").arg(name.trimmed(), fileName), true);
+    outLog(QString("Profile saved: %1 -> %2").arg(name.trimmed(), fileName), true);
 }
 
 void Dialog::on_importGameScriptBtn_clicked()
 {
-    const QString source = QFileDialog::getOpenFileName(this, "Importar mapa de teclas", QString(),
-                                                        "Mapas de teclas (*.json)");
+    const QString source = QFileDialog::getOpenFileName(this, "Import keymap", QString(),
+                                                        "Keymaps (*.json)");
     if (source.isEmpty()) {
         return;
     }
@@ -1790,7 +1790,7 @@ void Dialog::on_importGameScriptBtn_clicked()
     }
     QFile checkFile(source);
     if (!checkFile.open(QIODevice::ReadOnly)) {
-        QMessageBox::warning(this, "Importar", "No se pudo leer el archivo elegido.");
+        QMessageBox::warning(this, "Import", "Could not read the selected file.");
         return;
     }
     QJsonParseError parseError;
@@ -1798,20 +1798,20 @@ void Dialog::on_importGameScriptBtn_clicked()
     checkFile.close();
     if (parseError.error != QJsonParseError::NoError || !doc.isObject()
         || !doc.object().contains("keyMapNodes")) {
-        QMessageBox::warning(this, "Importar",
-                             "El archivo no es un mapa de teclas válido (falta \"keyMapNodes\").");
+        QMessageBox::warning(this, "Import",
+                             "The file is not a valid keymap (missing \"keyMapNodes\").");
         return;
     }
     if (QFileInfo::exists(dest)) {
-        if (QMessageBox::question(this, "Importar",
-                                  QString("Ya existe un mapa llamado \"%1\". ¿Sobrescribirlo?").arg(fileName),
+        if (QMessageBox::question(this, "Import",
+                                  QString("A keymap named \"%1\" already exists. Overwrite it?").arg(fileName),
                                   QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
             return;
         }
         QFile::remove(dest);
     }
     if (!QFile::copy(source, dest)) {
-        QMessageBox::warning(this, "Importar", "No se pudo copiar el archivo a la carpeta de mapas.");
+        QMessageBox::warning(this, "Import", "Could not copy the file to the keymap folder.");
         return;
     }
     on_refreshGameScriptBtn_clicked();
@@ -1819,43 +1819,43 @@ void Dialog::on_importGameScriptBtn_clicked()
     if (index >= 0) {
         ui->gameBox->setCurrentIndex(index);
     }
-    outLog(QString("Mapa importado: %1").arg(fileName), true);
+    outLog(QString("Keymap imported: %1").arg(fileName), true);
 }
 
 void Dialog::on_exportGameScriptBtn_clicked()
 {
     const QString fileName = ui->gameBox->currentText();
     if (fileName.isEmpty()) {
-        QMessageBox::warning(this, "Exportar", "Primero elige un mapa de teclas.");
+        QMessageBox::warning(this, "Export", "First select a keymap.");
         return;
     }
     const QString source = getGameScriptPath(fileName);
     if (source.isEmpty()) {
-        QMessageBox::warning(this, "Exportar", QString("No se encontró el mapa \"%1\".").arg(fileName));
+        QMessageBox::warning(this, "Export", QString("Keymap \"%1\" was not found.").arg(fileName));
         return;
     }
-    const QString dest = QFileDialog::getSaveFileName(this, "Exportar mapa de teclas", fileName,
-                                                      "Mapas de teclas (*.json)");
+    const QString dest = QFileDialog::getSaveFileName(this, "Export keymap", fileName,
+                                                      "Keymaps (*.json)");
     if (dest.isEmpty()) {
         return;
     }
     if (QFileInfo(dest).absoluteFilePath() == QFileInfo(source).absoluteFilePath()) {
-        QMessageBox::information(this, "Exportar", "El archivo ya está en esa ubicación.");
+        QMessageBox::information(this, "Export", "The file is already in that location.");
         return;
     }
     if (QFileInfo::exists(dest)) {
-        if (QMessageBox::question(this, "Exportar",
-                                  QString("Ya existe \"%1\". ¿Sobrescribirlo?").arg(QFileInfo(dest).fileName()),
+        if (QMessageBox::question(this, "Export",
+                                  QString("\"%1\" already exists. Overwrite it?").arg(QFileInfo(dest).fileName()),
                                   QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
             return;
         }
         QFile::remove(dest);
     }
     if (!QFile::copy(source, dest)) {
-        QMessageBox::warning(this, "Exportar", "No se pudo exportar el mapa de teclas.");
+        QMessageBox::warning(this, "Export", "Could not export the keymap.");
         return;
     }
-    outLog(QString("Mapa exportado: %1").arg(dest), true);
+    outLog(QString("Keymap exported: %1").arg(dest), true);
 }
 
 void Dialog::on_recordScreenCheck_clicked(bool checked)
@@ -2247,7 +2247,7 @@ void Dialog::syncPresetLevelToUi()
 // WiFi sin USB — VenMirror v1.1.0 (depuración inalámbrica, Android 11+).
 //
 // Dos caminos visibles y separados:
-//   A) "WiFi por USB (primera vez)": lo que ya existía (cable, botón
+//   A) "WiFi via USB (first time)": lo que ya existía (cable, botón
 //      "Start adbd" = `adb tcpip 5555`, y después `adb connect IP:5555`).
 //      Sigue siendo el camino para Android 10 o anterior.
 //   B) "WiFi sin USB" (este panel): emparejar con código de 6 dígitos
@@ -2265,9 +2265,9 @@ void Dialog::initWifiNoUsbUi()
 {
     // El grupo por USB que ya existía queda como camino A, con su nombre
     // explícito. No se toca dialog.ui: todo se crea por código.
-    ui->wirelessGroupBox->setTitle(tr("WiFi por USB (primera vez)"));
+    ui->wirelessGroupBox->setTitle(tr("WiFi via USB (first time)"));
 
-    m_wifiNoUsbGroup = new QGroupBox(tr("WiFi sin USB (depuración inalámbrica, Android 11+)"), this);
+    m_wifiNoUsbGroup = new QGroupBox(tr("WiFi without USB (wireless debugging, Android 11+)"), this);
     auto *form = new QFormLayout(m_wifiNoUsbGroup);
 
     m_wifiIpEdit = new QLineEdit(m_wifiNoUsbGroup);
@@ -2276,28 +2276,28 @@ void Dialog::initWifiNoUsbUi()
     if (!ui->deviceIpEdt->currentText().trimmed().isEmpty()) {
         m_wifiIpEdit->setText(ui->deviceIpEdt->currentText().trimmed());
     }
-    form->addRow(tr("IP del teléfono:"), m_wifiIpEdit);
+    form->addRow(tr("Phone IP:"), m_wifiIpEdit);
 
     m_wifiPairPortEdit = new QLineEdit(m_wifiNoUsbGroup);
-    m_wifiPairPortEdit->setPlaceholderText(tr("p. ej. 37099"));
+    m_wifiPairPortEdit->setPlaceholderText(tr("e.g. 37099"));
     m_wifiPairPortEdit->setMaxLength(5);
-    form->addRow(tr("Puerto de emparejamiento:"), m_wifiPairPortEdit);
+    form->addRow(tr("Pairing port:"), m_wifiPairPortEdit);
 
     m_wifiCodeEdit = new QLineEdit(m_wifiNoUsbGroup);
     m_wifiCodeEdit->setPlaceholderText("123456");
     m_wifiCodeEdit->setMaxLength(6);
-    form->addRow(tr("Código (6 dígitos):"), m_wifiCodeEdit);
+    form->addRow(tr("Code (6 digits):"), m_wifiCodeEdit);
 
     m_wifiConnectPortEdit = new QLineEdit(m_wifiNoUsbGroup);
-    m_wifiConnectPortEdit->setPlaceholderText(tr("p. ej. 39543"));
+    m_wifiConnectPortEdit->setPlaceholderText(tr("e.g. 39543"));
     m_wifiConnectPortEdit->setMaxLength(5);
-    form->addRow(tr("Puerto de conexión:"), m_wifiConnectPortEdit);
+    form->addRow(tr("Connection port:"), m_wifiConnectPortEdit);
 
     auto *buttons = new QHBoxLayout();
-    m_wifiPairBtn = new QPushButton(tr("Emparejar"), m_wifiNoUsbGroup);
-    m_wifiConnectWifiBtn = new QPushButton(tr("Conectar"), m_wifiNoUsbGroup);
-    m_wifiScanBtn = new QPushButton(tr("Buscar en WiFi"), m_wifiNoUsbGroup);
-    m_wifiQrBtn = new QPushButton(tr("Mostrar QR"), m_wifiNoUsbGroup);
+    m_wifiPairBtn = new QPushButton(tr("Pair"), m_wifiNoUsbGroup);
+    m_wifiConnectWifiBtn = new QPushButton(tr("Connect"), m_wifiNoUsbGroup);
+    m_wifiScanBtn = new QPushButton(tr("Search WiFi"), m_wifiNoUsbGroup);
+    m_wifiQrBtn = new QPushButton(tr("Show QR"), m_wifiNoUsbGroup);
     buttons->addWidget(m_wifiPairBtn);
     buttons->addWidget(m_wifiConnectWifiBtn);
     buttons->addWidget(m_wifiScanBtn);
@@ -2306,9 +2306,9 @@ void Dialog::initWifiNoUsbUi()
 
     auto *hint = new QLabel(m_wifiNoUsbGroup);
     hint->setWordWrap(true);
-    hint->setText(tr("En el teléfono: Ajustes > Opciones de desarrollador > Depuración inalámbrica > "
-                     "«Emparejar dispositivo con código de emparejamiento» (o con código QR). "
-                     "Sin USB, solo Android 11 o superior; en Android 10 o anterior usa «WiFi por USB»."));
+    hint->setText(tr("On your phone: Settings > Developer options > Wireless debugging > "
+                     "“Pair device with pairing code” (or with QR code). "
+                     "Without USB, Android 11 or later is required; on Android 10 or earlier use “WiFi via USB”."));
     form->addRow(hint);
 
     connect(m_wifiPairBtn, &QPushButton::clicked, this, &Dialog::on_wifiPairBtn_clicked);
@@ -2366,27 +2366,27 @@ void Dialog::on_wifiPairBtn_clicked()
     const QString pairPort = m_wifiPairPortEdit->text().trimmed();
     const QString code = m_wifiCodeEdit->text().trimmed();
     if (!wifiIsValidIp(ip)) {
-        outLog("Escribe la IP del teléfono (p. ej. 192.168.0.1).");
+        outLog("Enter the phone IP address (e.g. 192.168.0.1).");
         return;
     }
     bool ok = false;
     const int port = pairPort.toInt(&ok);
     if (!ok || port <= 0 || port > 65535) {
-        outLog("Escribe el puerto de emparejamiento que muestra el teléfono.");
+        outLog("Enter the pairing port shown on the phone.");
         return;
     }
     if (code.size() != 6) {
-        outLog("El código de emparejamiento tiene 6 dígitos.");
+        outLog("The pairing code must have 6 digits.");
         return;
     }
     for (const QChar c : code) {
         if (!c.isDigit()) {
-            outLog("El código de emparejamiento tiene 6 dígitos.");
+            outLog("The pairing code must have 6 digits.");
             return;
         }
     }
     saveIpHistory(ip);
-    outLog(QString("Emparejando con %1:%2...").arg(ip, pairPort), false);
+    outLog(QString("Pairing with %1:%2...").arg(ip, pairPort), false);
     m_adb.execute("", QStringList() << "pair" << (ip + ":" + pairPort) << code);
 }
 
@@ -2398,13 +2398,13 @@ void Dialog::on_wifiConnectWifiBtn_clicked()
     const QString ip = m_wifiIpEdit->text().trimmed();
     const QString port = m_wifiConnectPortEdit->text().trimmed();
     if (!wifiIsValidIp(ip)) {
-        outLog("Escribe la IP del teléfono (p. ej. 192.168.0.1).");
+        outLog("Enter the phone IP address (e.g. 192.168.0.1).");
         return;
     }
     bool ok = false;
     const int portNum = port.toInt(&ok);
     if (!ok || portNum <= 0 || portNum > 65535) {
-        outLog("Escribe el puerto de conexión que muestra el teléfono.");
+        outLog("Enter the connection port shown on the phone.");
         return;
     }
     saveIpHistory(ip);
@@ -2417,7 +2417,7 @@ void Dialog::on_wifiScanBtn_clicked()
         return;
     }
     m_wifiManualScan = true;
-    outLog("Buscando teléfonos por WiFi (mDNS)...", false);
+    outLog("Searching for phones on WiFi (mDNS)...", false);
     m_adb.execute("", QStringList() << "mdns" << "services");
 }
 
@@ -2444,20 +2444,20 @@ void Dialog::on_wifiQrBtn_clicked()
     m_wifiMdnsPollsLeft = 60;  // 60 sondeos x 2 s = 2 minutos
     m_wifiMdnsTimer.start();
     wifiShowQrDialog(payload);
-    outLog("Escanea el QR desde el teléfono: Depuración inalámbrica > Emparejar dispositivo con código QR.", false);
+    outLog("Scan the QR code on your phone: Wireless debugging > Pair device with QR code.", false);
 }
 
 void Dialog::wifiShowQrDialog(const QString &payload)
 {
     venmirror::QrMatrix qr;
     if (!venmirror::encodeQr(payload.toStdString(), qr)) {
-        outLog("No se pudo generar el código QR.");
+        outLog("Could not generate the QR code.");
         m_wifiMdnsTimer.stop();
         m_wifiQrPairing = false;
         return;
     }
     auto *dialog = new QDialog(this);
-    dialog->setWindowTitle(tr("Emparejar por QR"));
+    dialog->setWindowTitle(tr("Pair with QR code"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     auto *layout = new QVBoxLayout(dialog);
     auto *imageLabel = new QLabel(dialog);
@@ -2466,11 +2466,11 @@ void Dialog::wifiShowQrDialog(const QString &payload)
     layout->addWidget(imageLabel);
     auto *instructions = new QLabel(dialog);
     instructions->setWordWrap(true);
-    instructions->setText(tr("En el teléfono: Ajustes > Opciones de desarrollador > Depuración inalámbrica > "
-                             "«Emparejar dispositivo con código QR» y escanea este código. "
-                             "El código caduca a los 2 minutos: si se cierra esta ventana, pulsa «Mostrar QR» otra vez."));
+    instructions->setText(tr("On your phone: Settings > Developer options > Wireless debugging > "
+                             "“Pair device with QR code” and scan this code. "
+                             "The code expires after 2 minutes. If this window closes, press “Show QR” again."));
     layout->addWidget(instructions);
-    auto *closeBtn = new QPushButton(tr("Cerrar"), dialog);
+    auto *closeBtn = new QPushButton(tr("Close"), dialog);
     layout->addWidget(closeBtn);
     connect(closeBtn, &QPushButton::clicked, dialog, &QDialog::close);
     connect(dialog, &QDialog::finished, this, &Dialog::onWifiQrDialogFinished);
@@ -2497,10 +2497,10 @@ void Dialog::onWifiMdnsTimer()
         m_wifiMdnsTimer.stop();
         if (m_wifiQrPairing) {
             m_wifiQrPairing = false;
-            outLog("Tiempo agotado: el teléfono no escaneó el QR. Pulsa «Mostrar QR» otra vez.");
+            outLog("Timed out: the phone did not scan the QR code. Press “Show QR” again.");
         } else if (m_wifiAfterPair) {
             m_wifiAfterPair = false;
-            outLog("Emparejado, pero no apareció el puerto de conexión. Espera unos segundos y pulsa «Buscar en WiFi».");
+            outLog("Paired, but the connection port did not appear. Wait a few seconds and press “Search WiFi”.");
         }
         return;
     }
@@ -2527,7 +2527,7 @@ void Dialog::wifiConnectNext()
         return;
     }
     const QString addr = m_wifiConnectQueue.takeFirst();
-    outLog(QString("Conectando con %1 por WiFi...").arg(addr), false);
+    outLog(QString("Connecting to %1 over WiFi...").arg(addr), false);
     m_adb.execute("", QStringList() << "connect" << addr);
 }
 
@@ -2555,7 +2555,7 @@ void Dialog::wifiParseMdnsServices(const QString &output)
             // emparejamiento: emparejar con la contraseña del QR.
             m_wifiMdnsTimer.stop();
             m_wifiQrPairing = false;
-            outLog(QString("Teléfono encontrado por QR (%1). Emparejando...").arg(addr), false);
+            outLog(QString("Phone found via QR (%1). Pairing...").arg(addr), false);
             m_adb.execute("", QStringList() << "pair" << addr << m_wifiQrPassword);
             return;
         }
@@ -2571,7 +2571,7 @@ void Dialog::wifiParseMdnsServices(const QString &output)
             // sondeo; si ya se agotó, onWifiMdnsTimer ya avisó.
             if (!m_wifiMdnsTimer.isActive()) {
                 m_wifiAfterPair = false;
-                outLog("Emparejado, pero no apareció el puerto de conexión. Espera unos segundos y pulsa «Buscar en WiFi».");
+                outLog("Paired, but the connection port did not appear. Wait a few seconds and press “Search WiFi”.");
             }
             return;
         }
@@ -2587,11 +2587,11 @@ void Dialog::wifiParseMdnsServices(const QString &output)
         if (connectAddrs.isEmpty()) {
             // Respaldo: escaneo del puerto 5555 en la subred (solo
             // teléfonos ya activados por tcpip).
-            outLog("mDNS no encontró ningún teléfono. Probando con el escaneo del puerto 5555...");
+            outLog("mDNS found no phones. Scanning port 5555...");
             wifiStart5555Scan();
             return;
         }
-        outLog(QString("Encontrados %1 teléfono(s) por WiFi: %2").arg(connectAddrs.size()).arg(connectAddrs.join(", ")));
+        outLog(QString("Found %1 phone(s) over WiFi: %2").arg(connectAddrs.size()).arg(connectAddrs.join(", ")));
         for (const QString &addr : connectAddrs) {
             wifiQueueConnect(addr);
         }
@@ -2604,7 +2604,7 @@ void Dialog::wifiStart5555Scan()
         return;
     }
     m_wifiScanning5555 = true;
-    outLog("Escaneando el puerto 5555 en la red local (esto tarda unos segundos)...", false);
+    outLog("Scanning port 5555 on the local network (this takes a few seconds)...", false);
     QPointer<Dialog> guard(this);
     std::thread([guard]() {
         QStringList found;
@@ -2647,11 +2647,11 @@ void Dialog::wifiFinish5555Scan(const QStringList &found)
 {
     m_wifiScanning5555 = false;
     if (found.isEmpty()) {
-        outLog("No se encontró ningún teléfono con el puerto 5555 abierto. "
-               "Activa primero la depuración inalámbrica en el teléfono o conecta por USB una vez.");
+        outLog("No phones were found with port 5555 open. "
+               "First enable wireless debugging on the phone or connect via USB once.");
         return;
     }
-    outLog(QString("Encontrados %1 teléfono(s) con el puerto 5555: %2").arg(found.size()).arg(found.join(", ")));
+    outLog(QString("Found %1 phone(s) on port 5555: %2").arg(found.size()).arg(found.join(", ")));
     for (const QString &addr : found) {
         wifiQueueConnect(addr);
     }
