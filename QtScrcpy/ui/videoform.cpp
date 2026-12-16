@@ -1768,14 +1768,14 @@ void VideoForm::editOpenSteerWheelKeysDialog(int index)
     QDialog dlg(this);
     dlg.setWindowTitle(tr("Joystick keys"));
     QFormLayout *layout = new QFormLayout(&dlg);
-    const char *names[4] = { tr("Up"), tr("Down"), tr("Left"), tr("Right") };
+    const QString names[4] = { tr("Up"), tr("Down"), tr("Left"), tr("Right") };
     int keys[4] = { node.data.steerWheel.up.key, node.data.steerWheel.down.key,
                     node.data.steerWheel.left.key, node.data.steerWheel.right.key };
     QPushButton *buttons[4];
     for (int i = 0; i < 4; ++i) {
         buttons[i] = new QPushButton(editKeyLabel(KeyMap::AT_KEY, keys[i]), &dlg);
         buttons[i]->installEventFilter(this);
-        layout->addRow(QString::fromUtf8(names[i]), buttons[i]);
+        layout->addRow(names[i], buttons[i]);
     }
     QLabel *status = new QLabel(tr("Press a button, then a key to change it. F1 and the switch key cannot be used."), &dlg);
     status->setWordWrap(true);
