@@ -61,3 +61,16 @@ when released. Focus loss, opening the touch-map editor, changing maps, and
 closing the window reset the controller state. The current implementation maps
 right-stick directions to keys or mouse buttons; mouse-motion camera control
 is not implemented yet.
+
+## Preset tips
+
+Select and apply a preset, then click the lightbulb in the video toolbar or
+press **Ctrl+Alt+T** to edit its descriptions. The touch tab edits each
+control's existing `comment` field. When the preset has a virtual controller,
+the controller tab shows a controller-shaped reference and lets you add tips
+for each button or stick direction. Saving updates the same preset file without
+changing its bindings.
+
+Hold **F1** to display the touch labels and controller bindings/tips. Release
+F1 to hide them. On small video windows some lines may not fit; enlarge the
+window to see more.
