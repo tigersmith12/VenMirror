@@ -93,6 +93,7 @@ private:
     void resetVirtualGamepad();
     void sendVirtualGamepadReport(bool force = false);
     bool routeGamepadInput(int input, bool pressed);
+    Qt::MouseButtons gamepadForwardedButtons(Qt::MouseButtons buttons) const;
     void importGamepadLayout();
     bool loadGamepadLayout(const QByteArray &json, QString *error);
 

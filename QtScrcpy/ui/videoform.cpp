@@ -214,6 +214,18 @@ bool VideoForm::routeGamepadInput(int input, bool pressed)
     return true;
 }
 
+Qt::MouseButtons VideoForm::gamepadForwardedButtons(Qt::MouseButtons buttons) const
+{
+    const Qt::MouseButton candidates[] = {Qt::LeftButton, Qt::RightButton, Qt::MiddleButton,
+                                           Qt::XButton1, Qt::XButton2};
+    for (Qt::MouseButton button : candidates) {
+        if (m_gamepadCaptured.contains(gamepad::mouseInput(static_cast<int>(button)))) {
+            buttons.setFlag(button, false);
+        }
+    }
+    return buttons;
+}
+
 bool VideoForm::loadGamepadLayout(const QByteArray &json, QString *error)
 {
     std::vector<gamepad::Binding> bindings;
@@ -985,7 +997,7 @@ void VideoForm::mousePressEvent(QMouseEvent *event)
             return;
         }
         QPointF mappedPos = vw->mapFrom(this, localPos.toPoint());
-        QMouseEvent newEvent(event->type(), mappedPos, globalPos, event->button(), event->buttons(), event->modifiers());
+        QMouseEvent newEvent(event->type(), mappedPos, globalPos, event->button(), gamepadForwardedButtons(event->buttons()), event->modifiers());
         emit device->mouseEvent(&newEvent, m_frameSize, vw->size());
         // VenMirror: recordar botón pulsado y posición para poder soltarlo
         // si el release real no llega (perder foco, cambiar de mapa...).
@@ -1048,7 +1060,7 @@ void VideoForm::mouseReleaseEvent(QMouseEvent *event)
         if (local.y() > vw->height()) {
             local.setY(vw->height());
         }
-        QMouseEvent newEvent(event->type(), local, globalPos, event->button(), event->buttons(), event->modifiers());
+        QMouseEvent newEvent(event->type(), local, globalPos, event->button(), gamepadForwardedButtons(event->buttons()), event->modifiers());
         emit device->mouseEvent(&newEvent, m_frameSize, vw->size());
         m_heldButtons.setFlag(event->button(), false);
     } else {
@@ -1076,7 +1088,7 @@ void VideoForm::mouseMoveEvent(QMouseEvent *event)
             return;
         }
         QPointF mappedPos = vw->mapFrom(this, localPos.toPoint());
-        QMouseEvent newEvent(event->type(), mappedPos, globalPos, event->button(), event->buttons(), event->modifiers());
+        QMouseEvent newEvent(event->type(), mappedPos, globalPos, event->button(), gamepadForwardedButtons(event->buttons()), event->modifiers());
         emit device->mouseEvent(&newEvent, m_frameSize, vw->size());
         m_heldMousePos = mappedPos;
     } else if (!m_dragPosition.isNull()) {
@@ -1148,7 +1160,7 @@ void VideoForm::mouseDoubleClickEvent(QMouseEvent *event)
         QPointF globalPos = event->globalPosition();
 #endif
         QPointF mappedPos = vw->mapFrom(this, localPos.toPoint());
-        QMouseEvent newEvent(event->type(), mappedPos, globalPos, event->button(), event->buttons(), event->modifiers());
+        QMouseEvent newEvent(event->type(), mappedPos, globalPos, event->button(), gamepadForwardedButtons(event->buttons()), event->modifiers());
         emit device->mouseEvent(&newEvent, m_frameSize, vw->size());
         // VenMirror: el doble clic también cuenta como pulsación (el
         // converter lo trata como DOWN) y su botón se suelta en el release.
